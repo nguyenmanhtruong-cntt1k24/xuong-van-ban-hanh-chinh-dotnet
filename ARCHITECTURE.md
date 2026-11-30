@@ -41,8 +41,8 @@ Các route và hợp đồng FE giữ nguyên:
 | --- | --- | --- |
 | `/api/health` | GET | HealthController |
 | `/api/auth` | GET, POST | AuthenticationController |
-| `/api/data` | GET, POST | WorkspaceController |
-| `/api/admin` | GET, POST | AdministrationController |
+| `/api/data` | GET, PUT; POST tương thích client cũ | WorkspaceController |
+| `/api/admin` | GET, POST, PUT, DELETE | AdministrationController |
 | `/api/export` | POST | DocumentExportController |
 | `/api/ai` | POST | AiController |
 
@@ -77,15 +77,36 @@ Tham khảo ý tưởng phân tách interface và infrastructure từ [dotnet-ar
 
 Luồng gọi: `Component → phương thức API theo chức năng → HTTP client → Controller`.
 
+`main.tsx` chỉ nạp tài nguyên và mount `App.tsx`. `App.tsx` quản lý phiên/hàng đợi đồng bộ; `pages/` chứa LoginPage, CatalogPage, AdminPage; `components/` chứa các khối giao diện dùng lại, form mật khẩu và trình soạn thảo. `types/models.ts` chứa kiểu dùng chung, `utils/` chứa helper và bộ nhận diện ô mẫu, `styles/` chứa CSS hiện có, `assets/` chứa logo. Mỗi nhóm có file đang được sử dụng; không thêm thư mục scaffold. Modal/Paper được import trực tiếp từ components, không import từ entrypoint và không tạo vòng phụ thuộc qua main.
+
+`frontend/api.config.ts` là nơi xem địa chỉ ASP.NET Core mặc định `DEFAULT_BACKEND_URL=http://127.0.0.1:5080` và base path `/api`. Vite dùng hằng mặc định thật, cho phép ghi đè bằng `API_PROXY_TARGET`; HTTP client dùng hàm ghép base path từ cùng file. Cấu hình chung không đọc môi trường ở top-level, nên được dùng an toàn trong Node/Vite và browser. Hằng target không được dùng phía browser và được loại khỏi bundle; không đặt bí mật trong file này.
+
 | Vị trí | Trách nhiệm |
 | --- | --- |
-| `frontend/src/api/client.ts` | Transport chung: JSON, cookie, header tài khoản, timeout và lỗi phiên. |
-| `frontend/src/api/auth.ts` | Đọc phiên, đăng nhập, đăng ký, đổi mật khẩu, đăng xuất và logout keepalive. |
-| `frontend/src/api/data.ts` | Đọc dữ liệu, lưu bản nháp, thiết lập và hồ sơ. |
-| `frontend/src/api/admin.ts` | Quản trị mẫu, lịch sử, thẻ, đơn vị, tài khoản và nhập/xuất nội dung. |
-| `frontend/src/api/ai.ts` | Soạn và rà soát bằng AI. |
-| `frontend/src/api/export.ts` | Xuất và tải tài liệu DOCX. |
-| `frontend/src/ui-utils.ts` | Helper giao diện: chuẩn hóa tìm kiếm, nhãn vai trò và cấp xử lý. |
-| `frontend/src/api.ts` | Export tương thích với cấu trúc trước; component dùng module chức năng trực tiếp. |
+| `frontend/api.config.ts` | Một nơi ghép API base URL cùng nguồn từ `VITE_API_BASE_URL`. |
+| `frontend/src/api/HttpClient.ts` | Transport chung: JSON, cookie, header tài khoản, timeout và lỗi phiên. |
+| `frontend/src/api/authApi.ts` | Đọc phiên, đăng nhập, đăng ký, đổi mật khẩu, đăng xuất và logout keepalive. |
+| `frontend/src/api/workspaceApi.ts` | Đọc dữ liệu, lưu bản nháp, thiết lập và hồ sơ. |
+| `frontend/src/api/adminApi.ts` | Quản trị mẫu, lịch sử, thẻ, đơn vị, tài khoản và nhập/xuất nội dung. |
+| `frontend/src/api/aiApi.ts` | Soạn và rà soát bằng AI. |
+| `frontend/src/api/documentExportApi.ts` | Xuất và tải tài liệu DOCX. |
+| `frontend/src/utils/ui.ts` | Helper giao diện: chuẩn hóa tìm kiếm, nhãn vai trò và cấp xử lý. |
 
 Component gọi các phương thức như `authApi.login`, `adminApi.updateTemplate`; route và payload giao thức nằm trong module API. Khi bổ sung thao tác, khai báo input/output tại module chức năng trước rồi gọi từ component. Giữ hàng đợi lưu hiện có trong giao diện, để việc tách transport không làm thay đổi thứ tự lưu.
+
+### Cấu hình địa chỉ và phương thức HTTP
+
+Sao chép `frontend/.env.example` thành `frontend/.env.local`, đặt `API_PROXY_TARGET=http://127.0.0.1:5080` theo địa chỉ backend thực tế rồi khởi động lại Vite. Nếu backend thực sự chạy HTTPS cổng 7223 với chứng chỉ được Node tin cậy, dùng `API_PROXY_TARGET=https://localhost:7223`. Đây là ví dụ cấu hình, không phải cổng backend đã được bật sẵn. Không tắt kiểm tra chứng chỉ.
+
+`VITE_API_BASE_URL=/api` là base URL phía trình duyệt; toàn bộ module API và logout keepalive dùng cấu hình này. `API_PROXY_TARGET` chỉ dùng phía máy chủ Vite, không đưa vào bundle. Browser gọi cùng nguồn website, Vite dev/preview chuyển tiếp đến backend qua `vite.config.ts`, giữ cookie và kiểm tra Origin hiện có. Khi triển khai bản build, reverse proxy phải chuyển tiếp base path tương ứng tới backend `/api`; Vite proxy không đi theo file tĩnh. Backend không bật CORS cho truy cập khác nguồn, vì vậy không đặt URL backend tuyệt đối vào `VITE_API_BASE_URL`. Mặc định production cùng nguồn không cần biến môi trường.
+
+| HTTP | Module/thao tác sử dụng |
+| --- | --- |
+| GET | `authApi.current`, `workspaceApi.snapshot`, `adminApi.snapshot`. |
+| POST | Đăng nhập/đăng ký/đổi mật khẩu/đăng xuất, tạo mới/nhân bản/nhập/ghép thẻ, history/export-content, AI, DOCX. |
+| PUT | `workspaceApi.saveState`; cập nhật/khôi phục mẫu, đổi tên thẻ/đơn vị, sửa tài khoản/trạng thái. |
+| DELETE | Xóa mẫu, thẻ, đơn vị và tài khoản trong `adminApi`. Payload JSON giữ `kind`, `id`, `expectedVersion` nếu có. |
+
+`http.get/post/put/delete` trong `HttpClient.ts` thể hiện rõ phương thức; `send` trả Response cho DOCX/keepalive. Controller admin chỉ cho phép các `kind` cập nhật tương ứng với PUT và các `kind` xóa tương ứng với DELETE. POST cũ vẫn được giữ cho client trước; phân quyền/transaction/version tiếp tục qua service hiện có. Middleware và proxy Vercel source kiểm tra Origin, JSON, kích thước cho cả POST/PUT/DELETE. Khi cập nhật runtime phải đưa cả FE, BE và proxy mới cùng nhau; lượt sửa source này không tự deploy.
+
+Đối chiếu cách tách cấu hình và API theo chức năng với [bulletproof-react](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md), giữ cấu trúc Controller/Service/Repository đã đối chiếu với [dotnet/eShop](https://github.com/dotnet/eShop). Chỉ tham khảo ý tưởng, không sao chép mã hoặc thêm framework.

@@ -11,4 +11,19 @@ public sealed class AdministrationController(IAdministrationService service) : C
 
     [HttpPost]
     public async Task<IResult> Update() => Results.Json(service.Update(HttpContext, await ApiRequestBody.Read(HttpContext)));
+
+    [HttpPut]
+    public async Task<IResult> Replace() => await UpdateWithMethod("template", "restore-template", "restore-version", "rename-tag", "rename-unit", "edit-user", "user");
+
+    [HttpDelete]
+    public async Task<IResult> Delete() => await UpdateWithMethod("delete-template", "delete-tag", "delete-unit", "delete-user");
+
+    private async Task<IResult> UpdateWithMethod(params string[] allowedKinds)
+    {
+        var data = await ApiRequestBody.Read(HttpContext);
+        var kind = data["kind"]?.GetValue<string>();
+        if (kind is null || !allowedKinds.Contains(kind))
+            throw new ApiError(400, "Thao tác không phù hợp với phương thức HTTP.");
+        return Results.Json(service.Update(HttpContext, data));
+    }
 }

@@ -1,0 +1,11 @@
+/** POST nội dung và block bố cục; nhận Blob DOCX để giao diện tải về. */
+import { send } from "./HttpClient";
+import type { Block } from "../types/models";
+
+export type WordRequest = { text: string; blocks: Block[] | null };
+
+export const documentExportApi = {
+  async word(document: WordRequest): Promise<Blob> {
+    return (await send("POST", "/api/export", document)).blob();
+  },
+};

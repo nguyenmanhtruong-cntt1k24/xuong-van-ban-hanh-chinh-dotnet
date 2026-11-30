@@ -1,5 +1,25 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
-const target=process.env.API_PROXY_TARGET||'http://127.0.0.1:5080';
-export default defineConfig({plugins:[react(),tailwindcss()],server:{port:5173,strictPort:true,proxy:{'/api':{target,changeOrigin:false}}},preview:{port:4173,proxy:{'/api':{target,changeOrigin:false}}},build:{outDir:'dist'}});
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { DEFAULT_BACKEND_URL, API_BASE_PATH, apiBasePath } from "./api.config";
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  // Chỉ đọc ở máy chủ Vite; không truyền biến môi trường riêng tư sang browser.
+  const target =
+    process.env.API_PROXY_TARGET || env.API_PROXY_TARGET || DEFAULT_BACKEND_URL;
+  const base = apiBasePath(env.VITE_API_BASE_URL);
+  const proxy = {
+    [base]: {
+      target,
+      changeOrigin: false,
+      rewrite: (path: string) => API_BASE_PATH + path.slice(base.length),
+    },
+  };
+  return {
+    plugins: [react(), tailwindcss()],
+    server: { port: 5173, strictPort: true, proxy },
+    preview: { port: 4173, proxy },
+    build: { outDir: "dist" },
+  };
+});

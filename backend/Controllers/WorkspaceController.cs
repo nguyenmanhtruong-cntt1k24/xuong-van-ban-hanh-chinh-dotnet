@@ -9,6 +9,7 @@ public sealed class WorkspaceController(IWorkspaceService service) : ControllerB
     [HttpGet]
     public IResult Snapshot() => Results.Json(service.Snapshot(HttpContext));
 
-    [HttpPost]
+    [HttpPost] // Legacy client compatibility.
+    [HttpPut]
     public async Task<IResult> Save() => Results.Json(service.Save(HttpContext, await ApiRequestBody.Read(HttpContext)));
 }

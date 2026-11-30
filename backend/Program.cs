@@ -40,7 +40,7 @@ app.Use(async (context, next) =>
     try
     {
         if (tunnel.Enabled) tunnel.Validate(context);
-        if (context.Request.Method == "POST")
+        if (context.Request.Method is "POST" or "PUT" or "DELETE")
         {
             var origin = context.Request.Headers.Origin.ToString();
             if (origin.Length > 0)
