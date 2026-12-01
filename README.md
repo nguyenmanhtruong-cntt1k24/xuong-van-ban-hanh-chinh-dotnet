@@ -16,7 +16,6 @@ backend/
   Repositories/         # Truy cập dữ liệu
   Data/, Entities/, Migrations/
   database/             # Schema SQL và nội dung mẫu công khai
-  docs/                 # Kiến trúc, cấu hình database, yêu cầu
   deploy/               # Dockerfile (tùy chọn)
 frontend/
   src/                  # Giao diện và các module gọi API
@@ -40,7 +39,7 @@ dotnet restore VanBan.sln
 dotnet run --project VanBan.Api.csproj -- --urls http://127.0.0.1:5080
 ```
 
-Thay SQL instance/database theo máy. Database cần được chuẩn bị trước; xem [hướng dẫn SQL Server](backend/docs/DATABASE.md) và [các lệnh khởi tạo, nhập nội dung, tạo quản trị](backend/README.md). Không có tài khoản quản trị mặc định. Backend không tự tạo hoặc nhập dữ liệu khi mở web.
+Thay SQL instance/database theo máy. Database cần được chuẩn bị trước; xem [các lệnh khởi tạo, nhập nội dung, tạo quản trị](backend/README.md). Không có tài khoản quản trị mặc định. Backend không tự tạo hoặc nhập dữ liệu khi mở web.
 
 ## 2. Chạy frontend
 
@@ -56,6 +55,4 @@ Mở **http://127.0.0.1:5173**. FE gọi `/api`, Vite chuyển tiếp tới BE *
 
 ## File hỗ trợ
 
-- [Kiến trúc backend](backend/docs/ARCHITECTURE.md), [yêu cầu dự án](backend/docs/yc.md).
 - Docker tùy chọn, chạy từ thư mục gốc: `docker build -f backend/deploy/Dockerfile -t vanban .`.
-- [Tài liệu triển khai cũ](backend/docs/LEGACY-SETUP.md) được giữ để tham khảo lịch sử; dùng đường dẫn và hướng dẫn chạy hiện tại trong README này.

@@ -20,12 +20,11 @@ Mã C# và script có ghi chú công dụng ở đầu file. Các file JSON thu�
 | `Migrations/` | Các file thay đổi schema, designer metadata và model snapshot do EF Core sinh; không chèn comment vào mã sinh tự động. |
 | `database/schema.sql` | Schema bootstrap legacy; cập nhật thông thường dùng EF Core Migrations. |
 | `database/content-seed.json` | Dữ liệu mẫu/thẻ/đơn vị công khai, không chứa tài khoản và bản nháp riêng. |
-| `docs/` | Tài liệu kiến trúc, database, yêu cầu và hướng dẫn triển khai cũ. |
 | `deploy/Dockerfile` | Build FE/BE và tạo Docker image chạy ứng dụng. |
 
 Backend C# độc lập, không gọi Python để xử lý API. SQL Server dùng EF Core cho Entity/Migration và SqlClient cho các thao tác ghi/khóa giao dịch; xuất DOCX dùng Open XML SDK. Giữ contract JSON và dữ liệu 12 bảng hiện hữu, Entity/property đặt tên tiếng Anh và ánh xạ rõ trong DbContext. Không có mật khẩu quản trị mặc định. Khi khởi động web, ứng dụng chỉ kết nối khi nhận yêu cầu và không tự tạo bảng hoặc sửa database.
 
-Xem [cấu trúc Controller → IService/Service → IRepository/Repository](docs/ARCHITECTURE.md) và [giải thích DefaultConnection, Entity, DbContext, Migration](docs/DATABASE.md). File `appsettings.json` chứa cấu hình minh họa; ghi đè bằng biến môi trường theo SQL Server trên máy chạy.
+Luồng xử lý backend: Controller → Service → Repository → SQL Server. File `appsettings.json` chứa cấu hình minh họa; ghi đè bằng biến môi trường theo SQL Server trên máy chạy. `ConnectionStrings__DefaultConnection` là biến môi trường ghi đè chuỗi kết nối `ConnectionStrings:DefaultConnection`.
 
 ## Chạy tại máy
 
