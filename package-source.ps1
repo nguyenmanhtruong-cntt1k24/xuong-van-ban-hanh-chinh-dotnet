@@ -6,7 +6,7 @@ $sourceRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
 if (-not $Output) { $Output = Join-Path $sourceRoot ('source-dotnet-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.zip') }
 $archivePath = [System.IO.Path]::GetFullPath($Output)
 if (Test-Path -LiteralPath $archivePath) { throw 'Tệp đích đã tồn tại; chọn tên mới.' }
-$allowedTop = @('README.md', 'ARCHITECTURE.md', 'DATABASE.md', 'global.json', 'run-local.ps1', 'chay-web.bat', 'start.ps1', 'Dockerfile', '.dockerignore', '.gitignore', 'package-source.ps1', 'export-neon-snapshot.py')
+$allowedTop = @('VanBan.sln', 'README.md', 'ARCHITECTURE.md', 'DATABASE.md', 'global.json', 'run-local.ps1', 'chay-web.bat', 'start.ps1', 'Dockerfile', '.dockerignore', '.gitignore', 'package-source.ps1', 'export-neon-snapshot.py')
 $allowedDirs = @('backend', 'frontend', 'database')
 $deniedDirs = @('node_modules', 'bin', 'obj', 'dist', '.git', 'private', 'verification', 'publish', 'local-runtime')
 $files = Get-ChildItem -LiteralPath $sourceRoot -File -Recurse | Where-Object {

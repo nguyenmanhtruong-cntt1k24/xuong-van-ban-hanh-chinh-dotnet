@@ -1,5 +1,11 @@
 # Bản chuyển đổi công nghệ
 
+## Mở solution trong Visual Studio
+
+Mở `VanBan.sln` tại thư mục gốc repository; solution chứa project `backend/VanBan.Api.csproj`. Cài Visual Studio hỗ trợ .NET 10 và workload ASP.NET. Frontend React nằm riêng tại `frontend/`, chạy bằng npm theo `frontend/README.md`.
+
+Build backend từ thư mục gốc: `dotnet build VanBan.sln`. Cấu hình SQL Server theo `DATABASE.md` trước khi chạy ứng dụng.
+
 ## Cấu trúc theo yêu cầu review
 
 Source hiện có `Controller → IService/Service → IRepository/Repository`, Entity tiếng Anh và EF Core Migrations. Xem [ARCHITECTURE.md](ARCHITECTURE.md) để đối chiếu từng yêu cầu và [DATABASE.md](DATABASE.md) để hiểu `DefaultConnection`, cấu hình SQL Server và lệnh `--migrate`. Thay đổi source này không tự cập nhật website hoặc database đang phục vụ.
