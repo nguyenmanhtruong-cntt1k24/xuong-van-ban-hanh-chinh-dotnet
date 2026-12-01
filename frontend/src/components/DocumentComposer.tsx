@@ -58,6 +58,20 @@ export function Composer({
   save: (d: Draft) => Promise<boolean>;
 }) {
   const source = useMemo(() => window.templateFields.source(item), [item]);
+  const formFields = useMemo(() => {
+    // Dùng vị trí trong cùng model để không ẩn nhầm người ký trùng tên ô bảng.
+    let offset = 0;
+    const tableSpans: { start: number; end: number }[] = [];
+    for (const block of source.blocks) {
+      const content = window.templateFields.blockText(block);
+      if (!content) continue;
+      if (block.k === "table") tableSpans.push({ start: offset, end: offset + content.length });
+      offset += content.length + 2;
+    }
+    return source.fields.filter(field => field.promptOnly || source.model.tokens
+      .filter(token => token.key === field.key)
+      .some(token => !tableSpans.some(span => token.start >= span.start && token.end <= span.end)));
+  }, [source]);
   const [values, setValues] = useState<Record<string, string>>(
     saved?.values || {
       "Cơ quan ban hành": agency,
@@ -108,7 +122,7 @@ export function Composer({
   );
   const [pane, setPane] = useState<"form" | "draft" | "paper">("form");
   const [showConnection, setShowConnection] = useState(false);
-  const filledCount = source.fields.filter(f => values[f.key]?.trim()).length;
+  const filledCount = formFields.filter(f => values[f.key]?.trim()).length;
   function updateField(key: string, value: string) {
     const nextValues = { ...values, [key]: value };
     setValues(nextValues);
@@ -286,8 +300,8 @@ export function Composer({
       </nav>
       <div className="st-body">
         <section id="studio-pane-form" className={"pane " + (pane === "form" ? "on" : "")} aria-label="Thông tin văn bản">
-          <div className="pane-head"><h3>Thông tin văn bản</h3><span className="small muted">{filledCount} / {source.fields.length} ô đã điền</span></div>
-          <div className="progress" aria-hidden="true"><span style={{ width: `${source.fields.length ? filledCount / source.fields.length * 100 : 0}%` }} /></div>
+          <div className="pane-head"><h3>Thông tin văn bản</h3><span className="small muted">{filledCount} / {formFields.length} ô đã điền</span></div>
+          <div className="progress" aria-hidden="true"><span style={{ width: `${formFields.length ? filledCount / formFields.length * 100 : 0}%` }} /></div>
           <p className="muted">
             Điền các ô của mẫu. Các ô chưa điền sẽ được giữ nguyên.
           </p>
@@ -306,7 +320,7 @@ export function Composer({
             {!units.length && <span className="small muted">Chưa có đơn vị. Thêm tại Quản lý đơn vị.</span>}
           </label>
           <h4 className="small muted">CHỖ TRỐNG TRONG MẪU</h4>
-          {source.fields.filter(f => f.key !== "Cơ quan ban hành" && f.key !== "Đơn vị soạn thảo").map((f) => (
+          {formFields.filter(f => f.key !== "Cơ quan ban hành" && f.key !== "Đơn vị soạn thảo").map((f) => (
             <label className="field" key={f.key}>
               {f.label}
               {f.promptOnly ? " · câu lệnh AI" : ""}
