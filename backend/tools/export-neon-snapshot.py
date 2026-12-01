@@ -13,7 +13,7 @@ import sys
 from urllib.parse import urlsplit, parse_qs
 import zipfile
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools-local' / 'python-neon'))
 
 

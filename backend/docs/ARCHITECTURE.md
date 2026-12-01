@@ -70,7 +70,7 @@ Tham khảo ý tưởng phân tách interface và infrastructure từ [dotnet-ar
 | IService và Service | Sáu `I*Service` và implementation tương ứng; Controller inject interface. |
 | Entity và Migration theo tài liệu Microsoft | `Entities/`, `Data/ApplicationDbContext.cs`, `Migrations/`, `Data/SchemaMigrator.cs`. |
 | Đặt tên English | Tên C# class/property/interface/method tiếng Anh; explicit mapping giữ dữ liệu vật lý cũ. |
-| Làm rõ DefaultConnection | `DATABASE.md`, `Data/SqlServerConfiguration.cs`, `appsettings.Example.json`. |
+| Làm rõ DefaultConnection | `DATABASE.md`, `Data/SqlServerConfiguration.cs`, `appsettings.json`. |
 | Source để review | Source ở `migration-dotnet`; việc push GitHub/triển khai cần thực hiện riêng theo yêu cầu gửi code. |
 
 ## Frontend React/TypeScript

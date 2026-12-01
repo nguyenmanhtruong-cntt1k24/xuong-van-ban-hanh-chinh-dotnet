@@ -1,6 +1,7 @@
 ﻿param([switch]$Build)
 $ErrorActionPreference = 'Stop'
-Set-Location -LiteralPath $PSScriptRoot
+$repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+Set-Location -LiteralPath $repositoryRoot
 if (-not $env:ConnectionStrings__DefaultConnection) {
     throw 'Cần đặt biến ConnectionStrings__DefaultConnection trỏ tới database SQL Server đã chuẩn bị. Xem README.md.'
 }

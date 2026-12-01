@@ -2,7 +2,7 @@
 
 Backend C# độc lập, không gọi Python để xử lý API. SQL Server dùng EF Core cho Entity/Migration và SqlClient cho các thao tác ghi/khóa giao dịch; xuất DOCX dùng Open XML SDK. Giữ contract JSON và dữ liệu 12 bảng hiện hữu, Entity/property đặt tên tiếng Anh và ánh xạ rõ trong DbContext. Không có mật khẩu quản trị mặc định. Khi khởi động web, ứng dụng chỉ kết nối khi nhận yêu cầu và không tự tạo bảng hoặc sửa database.
 
-Xem [cấu trúc Controller → IService/Service → IRepository/Repository](../ARCHITECTURE.md) và [giải thích DefaultConnection, Entity, DbContext, Migration](../DATABASE.md). File `appsettings.Example.json` là cấu hình minh họa cho người nhận source; app dùng cấu hình môi trường của chính máy chạy.
+Xem [cấu trúc Controller → IService/Service → IRepository/Repository](docs/ARCHITECTURE.md) và [giải thích DefaultConnection, Entity, DbContext, Migration](docs/DATABASE.md). File `appsettings.json` chứa cấu hình minh họa; ghi đè bằng biến môi trường theo SQL Server trên máy chạy.
 
 ## Chạy tại máy
 
@@ -28,9 +28,9 @@ Các lệnh dưới đây chỉ chạy khi người vận hành gọi tường m
 dotnet run -- --initialize
 # --migrate là tên lệnh chính; --initialize là bí danh tương thích.
 dotnet run -- --migrate
-dotnet run -- --import-content ../database/content-seed.json
+dotnet run -- --import-content database/content-seed.json
 dotnet run -- --create-admin
-dotnet run -- --export-content ../private/noi-dung-moi.json
+dotnet run -- --export-content private/noi-dung-moi.json
 ```
 
 `--initialize`/`--migrate` chạy EF Core Migrations trên database đã tồn tại. Database chưa có bảng nghiệp vụ được tạo schema; database đủ 12 bảng legacy chỉ ghi baseline khi cột/kiểu/khóa/constraint khớp; schema thiếu hoặc lệch bị từ chối thay vì tự chắp vá. Chỉ cần chạy một trong hai lệnh, không cần chạy cả hai. `--import-content` thêm ID còn thiếu, giữ toàn bộ mẫu đang có. `--create-admin` hỏi tên đăng nhập, họ tên và mật khẩu hai lần, không hiện mật khẩu trên terminal tương tác. Không đưa mật khẩu vào tham số lệnh. `--export-content` chỉ ghi đường dẫn mới, từ chối ghi đè file.
@@ -40,10 +40,10 @@ Khôi phục bản sao riêng tư đầy đủ (SQL Server cũ hoặc bản xu�
 ```powershell
 # Chuỗi kết nối tạm chỉ master để tạo database mới.
 $env:ConnectionStrings__DefaultConnection='Server=localhost\SQL2025;Database=master;Integrated Security=true;Encrypt=true;TrustServerCertificate=true'
-dotnet run -- --restore-private ../private/BAN-SAO-RIENG.zip DatabaseMoiChuaTonTai
+dotnet run -- --restore-private private/BAN-SAO-RIENG.zip DatabaseMoiChuaTonTai
 # Sau khôi phục, chuyển cấu hình sang database mới để đối chiếu.
 $env:ConnectionStrings__DefaultConnection='Server=localhost\SQL2025;Database=DatabaseMoiChuaTonTai;Integrated Security=true;Encrypt=true;TrustServerCertificate=true'
-dotnet run -- --verify-private ../private/BAN-SAO-RIENG.zip
+dotnet run -- --verify-private private/BAN-SAO-RIENG.zip
 ```
 
 Chỉ nhận `sqlserver-logical-private-v1` với 12 bảng đầy đủ, bảo toàn ID, băm mật khẩu PBKDF2 và thời gian datetime2. Từ chối database đã tồn tại, database đang cấu hình và database hệ thống. Mọi phiên đăng nhập được thu hồi tại đích; người dùng đăng nhập lại bằng mật khẩu cũ. Sau khi nhập dữ liệu, CLI nhận schema legacy vào baseline EF và áp dụng migration còn chờ. Bảng `__EFMigrationsHistory` không thuộc snapshot nghiệp vụ phiên bản 1. `--verify-private` chỉ đọc, đối chiếu từng dòng/cột (trừ cờ thu hồi phiên theo thiết kế). Nếu restore thất bại sau CREATE DATABASE, database mới có thể còn lại trống hoặc đã nhập; không tự xóa nó hoặc thử ghi đè. Chọn tên mới sau khi chẩn đoán.

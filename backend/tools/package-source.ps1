@@ -2,13 +2,13 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$sourceRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
+$sourceRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 if (-not $Output) { $Output = Join-Path $sourceRoot ('source-dotnet-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.zip') }
 $archivePath = [System.IO.Path]::GetFullPath($Output)
 if (Test-Path -LiteralPath $archivePath) { throw 'Tệp đích đã tồn tại; chọn tên mới.' }
-$allowedTop = @('VanBan.sln', 'README.md', 'ARCHITECTURE.md', 'DATABASE.md', 'global.json', 'run-local.ps1', 'chay-web.bat', 'start.ps1', 'Dockerfile', '.dockerignore', '.gitignore', 'package-source.ps1', 'export-neon-snapshot.py')
-$allowedDirs = @('backend', 'frontend', 'database')
-$deniedDirs = @('node_modules', 'bin', 'obj', 'dist', '.git', 'private', 'verification', 'publish', 'local-runtime')
+$allowedTop = @('README.md', '.gitignore', '.dockerignore', 'global.json')
+$allowedDirs = @('backend', 'frontend')
+$deniedDirs = @('node_modules', 'bin', 'obj', 'dist', '.git', 'private', 'verification', 'publish', 'local-runtime', '.vs', 'test', 'tests', 'coverage', 'test-results', 'playwright-report')
 $files = Get-ChildItem -LiteralPath $sourceRoot -File -Recurse | Where-Object {
     $relative = $_.FullName.Substring($sourceRoot.Length + 1)
     $parts = $relative -split '[\\/]'

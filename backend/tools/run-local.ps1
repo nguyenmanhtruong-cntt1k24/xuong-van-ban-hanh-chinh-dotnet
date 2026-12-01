@@ -5,7 +5,8 @@
     [switch]$Rebuild
 )
 $ErrorActionPreference = 'Stop'
-Set-Location -LiteralPath $PSScriptRoot
+$repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+Set-Location -LiteralPath $repositoryRoot
 if ($Port -lt 1024 -or $Port -gt 65535) { throw 'Cổng cần từ 1024 đến 65535.' }
 if (-not $env:ConnectionStrings__DefaultConnection) {
     # Windows Authentication: no password is stored in the script.
@@ -17,9 +18,9 @@ if (-not $env:ConnectionStrings__DefaultConnection) {
     $sqlConfig['TrustServerCertificate'] = $true
     $env:ConnectionStrings__DefaultConnection = $sqlConfig.ConnectionString
 }
-$runtimeDirectory = Join-Path $PSScriptRoot 'local-runtime'
+$runtimeDirectory = Join-Path $repositoryRoot 'local-runtime'
 if ($Rebuild -or -not (Test-Path -LiteralPath (Join-Path $runtimeDirectory 'VanBan.Api.dll')) -or -not (Test-Path -LiteralPath (Join-Path $runtimeDirectory 'wwwroot/index.html'))) {
-    if ($Rebuild -or -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'frontend/dist/index.html'))) {
+    if ($Rebuild -or -not (Test-Path -LiteralPath (Join-Path $repositoryRoot 'frontend/dist/index.html'))) {
     Push-Location frontend
     try {
         if (-not (Test-Path -LiteralPath 'node_modules/vite/bin/vite.js')) {
@@ -34,7 +35,7 @@ if ($Rebuild -or -not (Test-Path -LiteralPath (Join-Path $runtimeDirectory 'VanB
     if ($LASTEXITCODE -ne 0) { throw 'Backend build thất bại.' }
     $webRoot = Join-Path $runtimeDirectory 'wwwroot'
     New-Item -ItemType Directory -Path $webRoot -Force | Out-Null
-    Copy-Item -Path (Join-Path $PSScriptRoot 'frontend/dist/*') -Destination $webRoot -Recurse -Force
+    Copy-Item -Path (Join-Path $repositoryRoot 'frontend/dist/*') -Destination $webRoot -Recurse -Force
 }
 Write-Host ('Mở http://localhost:' + $Port + '. Giữ cửa sổ này mở; Ctrl+C để dừng.')
 Push-Location -LiteralPath $runtimeDirectory

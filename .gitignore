@@ -8,3 +8,8 @@
 **/*.user
 private/
 local-runtime/
+
+**/private/
+**/local-runtime/
+**/*.zip
+**/.vs/

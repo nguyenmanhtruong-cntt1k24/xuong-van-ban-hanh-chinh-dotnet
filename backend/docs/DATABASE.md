@@ -6,12 +6,12 @@
 
 Luồng đọc cấu hình:
 
-1. ASP.NET Core nạp `backend/appsettings.json`, file theo environment, rồi biến môi trường; biến môi trường ghi đè giá trị trong JSON.
-2. `backend/Data/SqlServerConfiguration.cs` lấy `GetConnectionString("DefaultConnection")`, kiểm tra có `Server` và `Database`.
+1. ASP.NET Core nạp `../appsettings.json`, file theo environment, rồi biến môi trường; biến môi trường ghi đè giá trị trong JSON.
+2. `../Data/SqlServerConfiguration.cs` lấy `GetConnectionString("DefaultConnection")`, kiểm tra có `Server` và `Database`.
 3. Khi xử lý API, `Db` mở `SqlConnection` và transaction Serializable. `ApplicationDbContext` dùng **cùng kết nối và transaction**, ánh xạ các dòng SQL thành Entity. Repository dùng Entity để trả dữ liệu cho nghiệp vụ; Service commit khi toàn bộ thao tác thành công.
 4. Khi người vận hành gọi `--migrate`, `SchemaMigrator` đọc cùng chuỗi kết nối để chạy EF Core Migrations. Khởi động web không tự tạo database hoặc chạy migration.
 
-`backend/appsettings.json` cố ý để chuỗi rỗng nhằm tránh kết nối nhầm database trên máy người nhận. Xem cấu hình minh họa tại `backend/appsettings.Example.json`; file Example không được tự động nạp. Không đặt chuỗi kết nối trong React hoặc commit mật khẩu thật lên GitHub.
+`../appsettings.json` chứa cấu hình Windows Authentication minh họa cho SQL Express. Ghi đè bằng biến môi trường theo SQL Server và database trên máy chạy. Không đặt chuỗi kết nối trong React hoặc commit mật khẩu thật lên GitHub.
 
 ## Ví dụ Windows Authentication tại máy phát triển
 
@@ -21,19 +21,19 @@ Tạo database mới trong SQL Server Management Studio bằng tài khoản có 
 CREATE DATABASE [VanBanDevelopment];
 ```
 
-Trong PowerShell, từ thư mục `migration-dotnet`:
+Trong PowerShell, từ thư mục gốc repository:
 
 ```powershell
 # Thay SQLEXPRESS bằng instance SQL Server trên máy của bạn.
 $env:ConnectionStrings__DefaultConnection = 'Server=localhost\SQLEXPRESS;Database=VanBanDevelopment;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
-dotnet restore backend/VanBan.Api.csproj
+dotnet restore ../VanBan.Api.csproj
 dotnet run --project backend -- --migrate
-dotnet run --project backend -- --import-content database/content-seed.json
+dotnet run --project backend -- --import-content backend/database/content-seed.json
 dotnet run --project backend -- --create-admin
 dotnet run --project backend -- --urls http://127.0.0.1:5080
 ```
 
-Chỉ import seed nếu gói có `database/content-seed.json`. Gói chỉ code có thể không kèm nội dung mẫu. `--create-admin` hỏi mật khẩu qua terminal, không có tài khoản/mật khẩu mặc định.
+Chỉ import seed nếu gói có `backend/database/content-seed.json`. Gói chỉ code có thể không kèm nội dung mẫu. `--create-admin` hỏi mật khẩu qua terminal, không có tài khoản/mật khẩu mặc định.
 
 | Thành phần | Ý nghĩa |
 | --- | --- |
@@ -49,10 +49,10 @@ Tài khoản chạy web chỉ cần quyền đọc/ghi dữ liệu nghiệp vụ
 
 ## Entity, DbContext và Migration
 
-- `backend/Entities/`: 12 Entity tên tiếng Anh, ví dụ `UserAccount`, `DocumentTemplate`, `DocumentDraft`.
-- `backend/Data/ApplicationDbContext.cs`: ánh xạ rõ Entity/property tiếng Anh tới bảng/cột SQL cũ, ví dụ `UserAccount.Username` → `dbo.TaiKhoan.TenDangNhap`. Tên vật lý cũ được giữ để bảo toàn dữ liệu và bản sao lưu; không đổi hợp đồng API hoặc giá trị vai trò đã lưu.
-- `backend/Migrations/`: migration `InitialSchema`, Designer và model snapshot được sinh bằng `dotnet ef migrations add InitialSchema`; không phải class rỗng đặt tên Migration. Migration tạo đầy đủ khóa, quan hệ, unique index, default và CHECK JSON.
-- `backend/Data/SchemaMigrator.cs`: lệnh vận hành có kiểm tra trước khi đưa database legacy vào lịch sử EF.
+- `../Entities/`: 12 Entity tên tiếng Anh, ví dụ `UserAccount`, `DocumentTemplate`, `DocumentDraft`.
+- `../Data/ApplicationDbContext.cs`: ánh xạ rõ Entity/property tiếng Anh tới bảng/cột SQL cũ, ví dụ `UserAccount.Username` → `dbo.TaiKhoan.TenDangNhap`. Tên vật lý cũ được giữ để bảo toàn dữ liệu và bản sao lưu; không đổi hợp đồng API hoặc giá trị vai trò đã lưu.
+- `../Migrations/`: migration `InitialSchema`, Designer và model snapshot được sinh bằng `dotnet ef migrations add InitialSchema`; không phải class rỗng đặt tên Migration. Migration tạo đầy đủ khóa, quan hệ, unique index, default và CHECK JSON.
+- `../Data/SchemaMigrator.cs`: lệnh vận hành có kiểm tra trước khi đưa database legacy vào lịch sử EF.
 
 `--initialize` hiện là bí danh của `--migrate`. Database đích phải tồn tại; CLI không tự tạo database từ một tên có thể gõ nhầm và từ chối các database hệ thống `master`, `model`, `msdb`, `tempdb`.
 
@@ -76,7 +76,7 @@ Từ thư mục `backend`, đặt biến môi trường tới **database phát t
 dotnet tool restore
 dotnet ef migrations add AddYourFeature --output-dir Migrations --namespace VanBan.Migrations
 dotnet ef migrations has-pending-model-changes
-dotnet ef migrations script --idempotent --output ../database/review-next-migration.sql
+dotnet ef migrations script --idempotent --output ../../database/review-next-migration.sql
 # Đọc SQL sinh ra, kiểm thử trên bản sao trước khi áp dụng.
 dotnet run -- --migrate
 ```
