@@ -1,3 +1,4 @@
+/* Công dụng file: Hiển thị biểu tượng của thư viện từ bộ SVG dùng chung. */
 /** Biểu tượng SVG tái sử dụng từ giao diện tham chiếu, không thêm thư viện icon. */
 import icons from "../assets/catalog-icons.svg";
 

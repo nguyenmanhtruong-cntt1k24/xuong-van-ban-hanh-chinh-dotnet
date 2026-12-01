@@ -1,3 +1,4 @@
+/* Công dụng file: Cấu hình địa chỉ backend, base path /api và hàm ghép URL; Vite dùng địa chỉ backend để proxy. */
 /** Địa chỉ ASP.NET Core mặc định. Chỉ Vite dùng để chuyển tiếp, không gọi khác nguồn từ browser. */
 export const DEFAULT_BACKEND_URL = "http://127.0.0.1:5080";
 export const API_BASE_PATH = "/api";

@@ -1,3 +1,4 @@
+/* Công dụng file: Khai báo hợp đồng cho giao dịch cùng các repository. */
 namespace VanBan.Repositories;
 
 /// <summary>Repositories share one serializable transaction per application operation.</summary>

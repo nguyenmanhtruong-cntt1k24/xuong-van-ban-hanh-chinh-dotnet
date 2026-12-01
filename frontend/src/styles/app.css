@@ -1,3 +1,4 @@
+/* Công dụng file: Định dạng giao diện app của ứng dụng React. */
 @import "tailwindcss";
 @theme {--color-pine-50:#eef2f8;--color-pine-100:#e6ecf5;--color-pine-600:#2f6fd1;--color-pine-800:#153f78;--color-pine-950:#0d2a52;--font-sans:"Segoe UI",Arial,sans-serif;}
 @layer base {body{@apply m-0 bg-[#f4f6fa] text-slate-800 antialiased;}button,a,input,textarea,select{-webkit-tap-highlight-color:transparent;}button{@apply cursor-pointer;}button:disabled{@apply opacity-50 cursor-wait;}input:not([type=checkbox]),select,textarea{@apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-pine-600 focus:ring-2 focus:ring-pine-100;}textarea{@apply resize-y;}label{@apply text-sm font-medium text-slate-700;}h1,h2,h3,p{@apply m-0;}summary{@apply cursor-pointer text-sm font-medium;}a{@apply text-pine-800;} :focus-visible{@apply outline-2 outline-offset-2 outline-pine-600;} }

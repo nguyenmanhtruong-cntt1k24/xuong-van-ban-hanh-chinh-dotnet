@@ -1,3 +1,4 @@
+/* Công dụng file: Giao diện tổng quan trong khu vực quản trị. */
 /** Nhận dữ liệu quản trị đã tải và trình bày thống kê/tác vụ gần đây. */
 import type { AdminData, Template } from "../types/models";
 export function Dashboard({

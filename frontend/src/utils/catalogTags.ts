@@ -1,3 +1,4 @@
+/* Công dụng file: Hàm xử lý danh sách thẻ của mẫu để hiển thị và lọc danh mục. */
 import type { Template } from "../types/models";
 
 /** Tách nhãn nhóm để mỗi loại văn bản có một bộ lọc độc lập. */

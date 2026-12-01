@@ -1,3 +1,4 @@
+/* Công dụng file: Đọc dữ liệu làm việc, quản lý trạng thái/bản nháp và kiểm tra dữ liệu mẫu cùng quy tắc trường điền. */
 using VanBan.Repositories;
 using System.Text;
 using System.Text.Json.Nodes;

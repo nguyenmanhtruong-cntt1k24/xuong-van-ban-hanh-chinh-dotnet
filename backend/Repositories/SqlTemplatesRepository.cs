@@ -1,3 +1,4 @@
+/* Công dụng file: Triển khai truy cập SQL Server cho mẫu văn bản và phiên bản. */
 using VanBan.Entities;
 
 namespace VanBan.Repositories;

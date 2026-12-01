@@ -1,3 +1,4 @@
+/* Công dụng file: Triển khai truy cập SQL Server cho giới hạn thử đăng nhập. */
 using Microsoft.Data.SqlClient;
 using System.Security.Cryptography;
 

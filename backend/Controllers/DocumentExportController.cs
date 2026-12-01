@@ -1,3 +1,4 @@
+/* Công dụng file: Nhận HTTP và chuyển tới dịch vụ cho xuất Word. */
 using Microsoft.AspNetCore.Mvc;
 using VanBan.Services;
 

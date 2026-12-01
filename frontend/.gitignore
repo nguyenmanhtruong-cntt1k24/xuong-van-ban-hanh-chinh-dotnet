@@ -1,3 +1,4 @@
+# Công dụng file: Không đưa dependency, kết quả build và cấu hình riêng của frontend lên Git.
 node_modules/
 dist/
 .env

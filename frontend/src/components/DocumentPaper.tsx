@@ -1,3 +1,4 @@
+/* Công dụng file: Hiển thị bố cục văn bản từ các block; hỗ trợ văn bản thuần khi không có bố cục cấu trúc. */
 /** Nhận các block văn bản và hiển thị bản xem trước bố cục giấy/bảng/chữ ký. */
 import type { Block } from "../types/models";
 

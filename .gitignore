@@ -1,3 +1,4 @@
+# Công dụng file: Quy định các file Git bỏ qua: thư viện đã cài, kết quả build và cấu hình riêng tư.
 **/bin/
 **/obj/
 **/node_modules/

@@ -1,3 +1,4 @@
+/* Công dụng file: Các lời gọi API quản trị mẫu, phiên bản, tài khoản, thẻ và đơn vị; chọn rõ GET/POST/PUT/DELETE. */
 /** API quản trị: GET đọc; POST tạo/tác vụ; PUT sửa/khôi phục; DELETE xóa. */
 import { http } from "./HttpClient";
 import type { AdminData, Template, User } from "../types/models";

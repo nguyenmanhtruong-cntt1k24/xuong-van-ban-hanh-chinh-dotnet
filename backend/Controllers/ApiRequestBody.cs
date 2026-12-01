@@ -1,3 +1,4 @@
+/* Công dụng file: Đọc và kiểm tra JSON đầu vào dùng chung cho các Controller. */
 using System.Text.Json.Nodes;
 
 namespace VanBan.Controllers;

@@ -1,3 +1,4 @@
+/* Công dụng file: Giao diện sửa ô bảng và thêm dòng/cột trong vùng bản thảo. */
 import type { Block } from "../types/models";
 import { appendTableColumn, appendTableRow } from "../utils/documentTables";
 

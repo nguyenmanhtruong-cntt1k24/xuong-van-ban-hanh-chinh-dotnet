@@ -1,3 +1,4 @@
+# Công dụng file: Build React và ASP.NET Core rồi đóng gói runtime Docker; gọi từ gốc repo với -f backend/deploy/Dockerfile.
 FROM node:24-alpine AS frontend
 WORKDIR /src/frontend
 COPY frontend/package*.json ./

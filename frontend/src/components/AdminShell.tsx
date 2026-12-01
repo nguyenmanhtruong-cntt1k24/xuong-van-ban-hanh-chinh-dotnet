@@ -1,3 +1,4 @@
+/* Công dụng file: Khung bố cục và điều hướng của trang quản trị. */
 /** Khung quản trị: menu, logo, tài khoản và vùng nội dung con. */
 import { useState, type ReactNode } from "react";
 import logo from "../assets/logo.jpg";

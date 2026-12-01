@@ -1,3 +1,4 @@
+/* Công dụng file: Gọi API tải dữ liệu làm việc và lưu trạng thái/bản nháp theo tài khoản. */
 /** GET dữ liệu làm việc; PUT lưu một khóa bản nháp/thiết lập/hồ sơ. */
 import { http } from "./HttpClient";
 import type { Snapshot } from "../types/models";

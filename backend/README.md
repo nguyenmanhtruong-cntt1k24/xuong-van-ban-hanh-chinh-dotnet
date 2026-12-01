@@ -1,5 +1,28 @@
 # Backend ASP.NET Core .NET 10
 
+## Công dụng file
+
+Mã C# và script có ghi chú công dụng ở đầu file. Các file JSON thuần và mã do công cụ sinh được giữ nguyên định dạng; tra công dụng tại đây:
+
+| File/thư mục | Công dụng |
+| --- | --- |
+| `VanBan.sln` | Mở project backend trong Visual Studio để build, chạy và debug. |
+| `VanBan.Api.csproj` | Khai báo .NET target, package NuGet và schema SQL cần đưa vào bản build. |
+| `Program.cs` | Khởi động web, đăng ký dịch vụ và cấu hình luồng HTTP. |
+| `appsettings.json` | Urls: địa chỉ BE; AllowedHosts: host được chấp nhận; ConnectionStrings:DefaultConnection: kết nối SQL Server; Logging: mức ghi log. Biến môi trường có thể ghi đè theo máy. |
+| `global.json` | Chọn SDK .NET 10.0.401; latestPatch cho phép bản vá tương thích. |
+| `.config/dotnet-tools.json` | Khai báo công cụ dotnet-ef và phiên bản; cài bằng dotnet tool restore. |
+| `Controllers/` | Nhận HTTP, đọc đầu vào và gọi service. |
+| `Services/` | Hợp đồng dịch vụ và lớp điều phối nghiệp vụ. |
+| `Repositories/` | Hợp đồng và lớp truy cập dữ liệu SQL Server. |
+| `Entities/` | Mô hình dữ liệu C# ánh xạ tới bảng/cột SQL Server. |
+| `Data/` | DbContext, cấu hình SQL Server, kiểm tra schema và điều phối migration. |
+| `Migrations/` | Các file thay đổi schema, designer metadata và model snapshot do EF Core sinh; không chèn comment vào mã sinh tự động. |
+| `database/schema.sql` | Schema bootstrap legacy; cập nhật thông thường dùng EF Core Migrations. |
+| `database/content-seed.json` | Dữ liệu mẫu/thẻ/đơn vị công khai, không chứa tài khoản và bản nháp riêng. |
+| `docs/` | Tài liệu kiến trúc, database, yêu cầu và hướng dẫn triển khai cũ. |
+| `deploy/Dockerfile` | Build FE/BE và tạo Docker image chạy ứng dụng. |
+
 Backend C# độc lập, không gọi Python để xử lý API. SQL Server dùng EF Core cho Entity/Migration và SqlClient cho các thao tác ghi/khóa giao dịch; xuất DOCX dùng Open XML SDK. Giữ contract JSON và dữ liệu 12 bảng hiện hữu, Entity/property đặt tên tiếng Anh và ánh xạ rõ trong DbContext. Không có mật khẩu quản trị mặc định. Khi khởi động web, ứng dụng chỉ kết nối khi nhận yêu cầu và không tự tạo bảng hoặc sửa database.
 
 Xem [cấu trúc Controller → IService/Service → IRepository/Repository](docs/ARCHITECTURE.md) và [giải thích DefaultConnection, Entity, DbContext, Migration](docs/DATABASE.md). File `appsettings.json` chứa cấu hình minh họa; ghi đè bằng biến môi trường theo SQL Server trên máy chạy.

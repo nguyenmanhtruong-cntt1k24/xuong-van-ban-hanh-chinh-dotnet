@@ -1,3 +1,4 @@
+/* Công dụng file: Định dạng giao diện auth; giữ tương thích các màn hình hiện có. */
 body.auth-pending > :not(#auth-gate):not(script):not(style) { display:none !important; }
 #auth-gate { min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#edf3f7,#f8f4eb); }
 #auth-gate[hidden], [hidden] { display:none !important; }

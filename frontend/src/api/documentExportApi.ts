@@ -1,3 +1,4 @@
+/* Công dụng file: Gọi API xuất Word và nhận nội dung file dạng Blob. */
 /** POST nội dung và block bố cục; nhận Blob DOCX để giao diện tải về. */
 import { send } from "./HttpClient";
 import type { Block } from "../types/models";

@@ -1,3 +1,4 @@
+/* Công dụng file: Điểm khởi động ASP.NET Core: đăng ký dịch vụ, cấu hình HTTP, bảo mật và ánh xạ Controller. */
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Net;

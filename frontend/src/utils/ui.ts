@@ -1,3 +1,4 @@
+/* Công dụng file: Hàm hỗ trợ giao diện: chuẩn hóa tìm kiếm, tên vai trò và tải file. */
 export function download(data: Blob, name: string) {
   const url = URL.createObjectURL(data),
     link = document.createElement("a");

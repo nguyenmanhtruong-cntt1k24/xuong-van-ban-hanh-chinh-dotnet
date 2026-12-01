@@ -1,5 +1,7 @@
 # Bản chuyển đổi công nghệ
 
+> Tài liệu lưu trữ lịch sử. Các script hỗ trợ nhắc tới bên dưới đã được bỏ khỏi bản mã nguồn hiện tại. Không thực hiện các lệnh script trong tài liệu này; xem [README hiện tại](../../README.md) để chạy BE và FE riêng.
+
 ## Mở solution trong Visual Studio
 
 Mở `VanBan.sln` tại thư mục gốc repository; solution chứa project `backend/VanBan.Api.csproj`. Cài Visual Studio hỗ trợ .NET 10 và workload ASP.NET. Frontend React nằm riêng tại `frontend/`, chạy bằng npm theo `frontend/README.md`.

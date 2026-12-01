@@ -1,3 +1,4 @@
+/* Công dụng file: Biểu mẫu đổi mật khẩu tài khoản. */
 /** Form đổi mật khẩu; báo done để kết thúc phiên sau khi máy chủ lưu thành công. */
 import { useState, type FormEvent } from "react";
 import { authApi } from "../api/authApi";

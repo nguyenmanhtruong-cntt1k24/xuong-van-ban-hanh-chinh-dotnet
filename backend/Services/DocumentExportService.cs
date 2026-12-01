@@ -1,3 +1,4 @@
+/* Công dụng file: Điều phối nghiệp vụ và giao dịch cho xuất Word. */
 using System.Text.Json.Nodes;
 
 namespace VanBan.Services;

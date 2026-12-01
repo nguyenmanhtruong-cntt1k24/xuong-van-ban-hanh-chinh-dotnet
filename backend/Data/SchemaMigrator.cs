@@ -1,3 +1,4 @@
+/* Công dụng file: Điều phối áp dụng EF Core Migrations khi người vận hành gọi lệnh khởi tạo/migrate. */
 using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;

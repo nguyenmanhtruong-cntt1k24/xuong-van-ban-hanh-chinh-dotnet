@@ -1,3 +1,4 @@
+/* Công dụng file: Khung soạn văn bản: trường ngoài bảng ở trái, sửa bảng ở giữa, xem trước và lưu/xuất Word. */
 /** Soạn một mẫu: điền ô, sửa bản nháp, gọi AI và xuất DOCX; lưu qua callback save. */
 import { useState, useMemo } from "react";
 import { Modal } from "./Modal";

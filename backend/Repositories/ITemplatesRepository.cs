@@ -1,3 +1,4 @@
+/* Công dụng file: Khai báo hợp đồng cho mẫu văn bản và phiên bản. */
 using VanBan.Entities;
 
 namespace VanBan.Repositories;

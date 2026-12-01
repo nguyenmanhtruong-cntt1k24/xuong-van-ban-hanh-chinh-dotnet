@@ -1,3 +1,4 @@
+/* Công dụng file: Lưu quan hệ mẫu với thẻ và nguồn gốc khi gộp, giúp tách mẫu về đúng thẻ ban đầu. */
 using System.Text.Json.Nodes;
 
 namespace VanBan;

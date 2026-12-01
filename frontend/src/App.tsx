@@ -1,3 +1,4 @@
+/* Công dụng file: Điều phối phiên đăng nhập, dữ liệu chung, cache, hàng đợi đồng bộ và màn hình ứng dụng. */
 /** Điều phối đăng nhập, tải dữ liệu, hàng đợi đồng bộ và chuyển màn hình. */
 import { useEffect, useState, useMemo, useRef } from "react";
 import { Catalog } from "./pages/CatalogPage";

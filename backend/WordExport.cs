@@ -1,3 +1,4 @@
+/* Công dụng file: Sinh tài liệu Word .docx bằng Open XML: nội dung, bảng và bố cục văn bản. */
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;

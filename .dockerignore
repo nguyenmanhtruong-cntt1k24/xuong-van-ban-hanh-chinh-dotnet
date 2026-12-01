@@ -1,3 +1,4 @@
+# Công dụng file: Loại file không cần thiết hoặc riêng tư khỏi build context của Docker.
 **/node_modules
 **/bin
 **/obj

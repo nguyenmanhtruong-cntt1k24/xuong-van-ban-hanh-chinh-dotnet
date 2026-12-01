@@ -1,3 +1,4 @@
+/* Công dụng file: Hiển thị các thẻ phân loại của một mẫu văn bản. */
 import type { Template } from "../types/models";
 import { templateTags } from "../utils/catalogTags";
 

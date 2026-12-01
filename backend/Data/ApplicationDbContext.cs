@@ -1,3 +1,4 @@
+/* Công dụng file: DbContext EF Core: khai báo Entity và ánh xạ bảng, cột, khóa của SQL Server. */
 using Microsoft.EntityFrameworkCore;
 using VanBan.Entities;
 

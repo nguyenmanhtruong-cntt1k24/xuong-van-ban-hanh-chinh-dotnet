@@ -1,3 +1,4 @@
+/* Công dụng file: Khung thư viện: nhận diện trường, phần giới thiệu, hướng dẫn và chân trang. */
 /** Các phần bố cục của thư viện: đầu trang, giới thiệu, hướng dẫn và chân trang. */
 import { useState, type ReactNode } from "react";
 import { CatalogIcon as Icon } from "./CatalogIcon";

@@ -1,3 +1,4 @@
+/* Công dụng file: Đọc và kiểm tra chuỗi kết nối DefaultConnection dùng chung cho runtime và migration. */
 using Microsoft.Data.SqlClient;
 
 namespace VanBan.Data;

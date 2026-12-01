@@ -1,3 +1,4 @@
+/* Công dụng file: Nhận diện placeholder theo vị trí, điền giá trị và khôi phục liên kết trường trong văn bản. */
 /* Shared plain-text field scanner. No evaluation or HTML parsing of templates. */
 (function (root) {
   'use strict';

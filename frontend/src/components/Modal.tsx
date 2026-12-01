@@ -1,3 +1,4 @@
+/* Công dụng file: Khung hộp thoại dùng chung để mở nội dung trên giao diện hiện tại. */
 /** Hộp thoại dùng chung: khóa cuộn nền, đóng bằng Escape hoặc bấm nền. */
 import { useEffect, useRef, type ReactNode } from "react";
 

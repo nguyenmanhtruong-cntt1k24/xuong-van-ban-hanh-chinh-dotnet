@@ -1,3 +1,4 @@
+/* Công dụng file: Nghiệp vụ quản trị mẫu, phiên bản, thẻ, đơn vị, tài khoản và nhật ký thay đổi. */
 using VanBan.Entities;
 using VanBan.Repositories;
 using System.Text.Json.Nodes;

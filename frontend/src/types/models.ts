@@ -1,3 +1,4 @@
+/* Công dụng file: Các kiểu TypeScript dùng chung cho tài khoản, mẫu, bản nháp, block và trường điền. */
 export type Rule = {
   start: number;
   end: number;

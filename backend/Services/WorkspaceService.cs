@@ -1,3 +1,4 @@
+/* Công dụng file: Điều phối nghiệp vụ và giao dịch cho dữ liệu làm việc. */
 using System.Text.Json.Nodes;
 using VanBan.Repositories;
 

@@ -1,3 +1,4 @@
+/* Công dụng file: Điều phối nghiệp vụ và giao dịch cho AI. */
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 

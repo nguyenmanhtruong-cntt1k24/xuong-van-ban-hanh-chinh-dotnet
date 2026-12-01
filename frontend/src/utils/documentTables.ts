@@ -1,3 +1,4 @@
+/* Công dụng file: Thêm dòng/cột và giữ các ô bảng đã sửa khi người dùng thay đổi trường ngoài bảng. */
 import type { Block } from "../types/models";
 
 /** Giữ các ô người dùng đã sửa và các dòng/cột thêm khi điền trường khác. */

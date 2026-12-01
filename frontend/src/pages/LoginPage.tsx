@@ -1,3 +1,4 @@
+/* Công dụng file: Trang đăng nhập và đăng ký tài khoản. */
 /** Màn hình đăng nhập/đăng ký; trả tài khoản đã xác thực qua callback done. */
 import { useState, type FormEvent } from "react";
 import { authApi } from "../api/authApi";

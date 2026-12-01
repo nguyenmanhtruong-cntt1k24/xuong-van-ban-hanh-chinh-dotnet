@@ -1,3 +1,4 @@
+/* Công dụng file: Khởi động React, nạp CSS và bộ nhận diện trường rồi gắn App vào phần tử root. */
 /** Điểm khởi động: nạp CSS, bộ xử lý ô mẫu và gắn App vào HTML. */
 import { createRoot } from "react-dom/client";
 import "./utils/template-fields.js";

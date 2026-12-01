@@ -1,3 +1,4 @@
+/* Công dụng file: Lớp gửi HTTP dùng chung: cookie, tài khoản, timeout và xử lý lỗi phiên. */
 /** Gửi HTTP cùng nguồn: cookie, tài khoản, timeout và lỗi phiên; không chứa nghiệp vụ. */
 import { apiUrl } from "../../api.config";
 

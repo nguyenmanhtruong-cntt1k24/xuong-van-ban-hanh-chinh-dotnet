@@ -1,3 +1,4 @@
+/* Công dụng file: Thanh tài khoản và giao diện cấu hình kết nối AI. */
 /** Thanh tài khoản và hộp thiết lập AI; API key chỉ nằm trong state của trang. */
 import { Modal } from "./Modal";
 import { roles } from "../utils/ui";

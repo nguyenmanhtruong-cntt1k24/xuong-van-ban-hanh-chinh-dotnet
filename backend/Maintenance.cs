@@ -1,3 +1,4 @@
+/* Công dụng file: Các lệnh quản trị ngoại tuyến: migration, tạo quản trị, nhập/xuất và khôi phục dữ liệu theo yêu cầu. */
 using System.Globalization;
 using System.IO.Compression;
 using System.Text.Json.Nodes;

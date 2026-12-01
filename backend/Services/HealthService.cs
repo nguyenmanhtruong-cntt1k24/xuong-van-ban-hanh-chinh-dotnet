@@ -1,3 +1,4 @@
+/* Công dụng file: Điều phối nghiệp vụ và giao dịch cho kiểm tra trạng thái hệ thống. */
 using Microsoft.Data.SqlClient;
 using VanBan.Repositories;
 

@@ -1,3 +1,4 @@
+/* Công dụng file: Kiểm tra schema database legacy trước khi tiếp nhận vào lịch sử migration. */
 using System.Text;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;

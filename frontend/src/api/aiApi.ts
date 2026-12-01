@@ -1,3 +1,4 @@
+/* Công dụng file: Gửi yêu cầu soạn hoặc rà soát nội dung tới API AI của backend. */
 /** POST yêu cầu soạn/rà soát tới backend; nhận nội dung văn bản từ nhà cung cấp AI. */
 import { http } from "./HttpClient";
 

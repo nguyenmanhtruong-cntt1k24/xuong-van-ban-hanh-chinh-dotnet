@@ -1,3 +1,4 @@
+/* Công dụng file: Nhận HTTP và chuyển tới dịch vụ cho dữ liệu làm việc. */
 using Microsoft.AspNetCore.Mvc;
 using VanBan.Services;
 

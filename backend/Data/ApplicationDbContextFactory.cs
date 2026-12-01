@@ -1,3 +1,4 @@
+/* Công dụng file: Tạo DbContext ở thời điểm thiết kế để công cụ dotnet-ef tạo và quản lý migration. */
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 

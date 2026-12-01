@@ -1,3 +1,4 @@
+/* Công dụng file: Kiểm tra, nhập và xuất gói nội dung mẫu, thẻ và đơn vị; không phải bản sao tài khoản/bản nháp. */
 using VanBan.Repositories;
 using System.Text.Json.Nodes;
 

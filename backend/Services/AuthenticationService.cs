@@ -1,3 +1,4 @@
+/* Công dụng file: Điều phối nghiệp vụ và giao dịch cho xác thực tài khoản. */
 using System.Text.Json.Nodes;
 using VanBan.Repositories;
 

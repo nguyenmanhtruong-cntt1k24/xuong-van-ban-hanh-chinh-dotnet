@@ -1,4 +1,20 @@
-﻿# Frontend React
+# Frontend React
+
+## Công dụng file
+
+Mã nguồn có ghi chú công dụng ở đầu file. Các file JSON thuần, file sinh tự động và ảnh không chèn comment; tra công dụng tại đây:
+
+| File | Công dụng |
+| --- | --- |
+| `package.json` | Khai báo thư viện và lệnh dev/typecheck/build/preview; trường description mô tả ngay trong file. |
+| `package-lock.json` | npm sinh tự động, khóa chính xác phiên bản và mã kiểm tra dependency để cài nhất quán; không sửa thủ công. |
+| `tsconfig.json` | Cấu hình TypeScript: kiểm tra kiểu nghiêm ngặt, JSX của React và phạm vi mã nguồn được kiểm tra. |
+| `.env.example` | Mẫu cấu hình đường dẫn API và địa chỉ backend cho Vite proxy. |
+| `.gitignore` | Bỏ qua thư viện đã cài, kết quả build và cấu hình riêng khi dùng Git. |
+| `api.config.ts` | Địa chỉ backend mặc định, base path và hàm tạo đường dẫn API. |
+| `vite.config.ts` | Cấu hình dev server, proxy API, plugin React/Tailwind và build ra dist. |
+| `index.html` | Trang HTML gốc để React gắn giao diện vào phần tử root. |
+| `src/assets/` | Ảnh/logo và biểu tượng SVG của giao diện; không chèn văn bản vào file ảnh. |
 
 ## Tổ chức phương thức gọi API
 

@@ -1,5 +1,9 @@
 # Xưởng văn bản hành chính
 
+Các file mã nguồn và script có ghi chú **Công dụng file** ở đầu file. File JSON thuần, ảnh và file tự sinh được giải thích tại [README backend](backend/README.md) và [README frontend](frontend/README.md) để giữ đúng định dạng.
+
+File `global.json` ở gốc chọn SDK .NET: sdk.version là 10.0.401, sdk.rollForward là latestPatch cho phép bản vá tương thích. `.gitignore` quy định file Git bỏ qua; `.dockerignore` loại file khỏi build context Docker. `README.md` này là hướng dẫn chung để người nhận chạy BE và FE.
+
 Repository gồm hai phần chạy riêng: **backend** (ASP.NET Core .NET 10, SQL Server) và **frontend** (React, TypeScript, Vite).
 
 ```text
@@ -13,7 +17,6 @@ backend/
   Data/, Entities/, Migrations/
   database/             # Schema SQL và nội dung mẫu công khai
   docs/                 # Kiến trúc, cấu hình database, yêu cầu
-  tools/                # Script chạy, đóng gói và chuyển dữ liệu
   deploy/               # Dockerfile (tùy chọn)
 frontend/
   src/                  # Giao diện và các module gọi API
@@ -54,8 +57,5 @@ Mở **http://127.0.0.1:5173**. FE gọi `/api`, Vite chuyển tiếp tới BE *
 ## File hỗ trợ
 
 - [Kiến trúc backend](backend/docs/ARCHITECTURE.md), [yêu cầu dự án](backend/docs/yc.md).
-- `backend/tools/start.ps1`: chạy BE; `backend/tools/run-local.ps1` và `chay-web.bat`: build/chạy gộp FE với BE khi cần.
-- `backend/tools/package-source.ps1`: tạo ZIP mã nguồn, loại dữ liệu riêng và kết quả build.
-- `backend/tools/export-neon-snapshot.py`: tiện ích chuyển dữ liệu cũ ngoại tuyến, không cần để chạy BE/FE.
 - Docker tùy chọn, chạy từ thư mục gốc: `docker build -f backend/deploy/Dockerfile -t vanban .`.
 - [Tài liệu triển khai cũ](backend/docs/LEGACY-SETUP.md) được giữ để tham khảo lịch sử; dùng đường dẫn và hướng dẫn chạy hiện tại trong README này.

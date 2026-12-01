@@ -1,3 +1,4 @@
+/* Công dụng file: Đọc cấu hình tunnel và xác minh yêu cầu từ proxy tin cậy khi triển khai online; không cần bật khi chạy local. */
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;

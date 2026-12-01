@@ -1,3 +1,4 @@
+/* Công dụng file: Trang thư viện mẫu: tìm kiếm, bộ lọc, yêu thích và mở mẫu để soạn thảo. */
 /** Thư viện React theo giao diện HTML tham chiếu; dữ liệu và bộ lọc lấy từ App. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { levels } from "../utils/ui";

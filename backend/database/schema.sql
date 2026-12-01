@@ -1,3 +1,4 @@
+-- Công dụng file: Schema bootstrap SQL Server dùng cho dữ liệu legacy; thay đổi schema thông thường dùng EF Core Migrations.
 -- Chỉ chạy trên SQL Server. Tạo bảng còn thiếu, không xóa hoặc ghi đè dữ liệu.
 SET XACT_ABORT ON;
 IF OBJECT_ID('dbo.HoSoTrinhDuyet','U') IS NULL CREATE TABLE dbo.HoSoTrinhDuyet(MaTruyCapBam char(64) PRIMARY KEY,NgayTao datetime2 NOT NULL DEFAULT SYSUTCDATETIME());

@@ -1,3 +1,4 @@
+/* Công dụng file: Xử lý tài khoản, mật khẩu, phiên đăng nhập bằng cookie và kiểm tra quyền truy cập. */
 using VanBan.Entities;
 using VanBan.Repositories;
 using System.Security.Cryptography;

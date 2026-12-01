@@ -1,3 +1,4 @@
+/* Công dụng file: Khai báo hợp đồng dịch vụ cho dữ liệu làm việc. */
 using System.Text.Json.Nodes;
 
 namespace VanBan.Services;

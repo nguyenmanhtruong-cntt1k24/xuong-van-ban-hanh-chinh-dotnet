@@ -1,3 +1,4 @@
+/* Công dụng file: Các lời gọi API đăng nhập, đăng ký, đăng xuất, đổi mật khẩu và đọc phiên hiện tại. */
 /** API tài khoản: đọc phiên, đăng nhập/đăng ký, đổi mật khẩu và đăng xuất. */
 import { http } from "./HttpClient";
 import type { User } from "../types/models";

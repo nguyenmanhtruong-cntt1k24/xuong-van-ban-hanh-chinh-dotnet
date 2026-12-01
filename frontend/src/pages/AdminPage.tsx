@@ -1,3 +1,4 @@
+/* Công dụng file: Trang quản trị dữ liệu mẫu, tài khoản, thẻ, đơn vị và lịch sử. */
 /** Màn hình quản trị mẫu, phân loại và tài khoản; tải/lưu qua adminApi. */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {

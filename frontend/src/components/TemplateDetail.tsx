@@ -1,3 +1,4 @@
+/* Công dụng file: Hộp thoại chi tiết mẫu, câu lệnh và bản xem trước. */
 /** Ngăn chi tiết dùng dialog gốc: giữ focus, Escape và khóa thao tác nền. */
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { CatalogIcon as Icon } from "./CatalogIcon";

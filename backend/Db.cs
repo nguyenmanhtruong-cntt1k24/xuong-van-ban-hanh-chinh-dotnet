@@ -1,3 +1,4 @@
+/* Công dụng file: Quản lý kết nối SQL Server, transaction dùng chung và các repository cho một thao tác nghiệp vụ. */
 using Microsoft.EntityFrameworkCore;
 using VanBan.Data;
 using Microsoft.Data.SqlClient;
