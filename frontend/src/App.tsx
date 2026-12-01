@@ -14,6 +14,7 @@ import { setAccount } from "./api/HttpClient";
 import { authApi } from "./api/authApi";
 import { workspaceApi } from "./api/workspaceApi";
 import { norm } from "./utils/ui";
+import { templateTags } from "./utils/catalogTags";
 import type { User, Template, Snapshot, Draft } from "./types/models";
 import { Admin } from "./pages/AdminPage";
 
@@ -38,6 +39,11 @@ export default function App() {
     [agency, setAgency] = useState(""),
     [department, setDepartment] = useState("");
   const [online, setOnline] = useState(false);
+  const [dark, setDark] = useState(() => {
+    try { const theme = localStorage.getItem("dhhp.prompt.react.theme"); return theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+    catch { return false; }
+  });
+  useEffect(() => { try { localStorage.setItem("dhhp.prompt.react.theme", dark ? "dark" : "light"); } catch { } }, [dark]);
   const [aiSettings, setAISettings] = useState(false),
     [connection, setConnection] = useState<AIConnection>({
       provider: "openai",
@@ -47,21 +53,11 @@ export default function App() {
   const saveTail = useRef<Promise<void>>(Promise.resolve());
   const prefix = user ? `workbench.account.${user.id}.react.` : "";
   function signedIn(u: User) {
-    try {
-      sessionStorage.setItem("workbench.active-page", "1");
-    } catch {}
     setAccount(u.id);
     setUser(u);
   }
   useEffect(() => {
-    (async () => {
-      let active = false;
-      try {
-        active = sessionStorage.getItem("workbench.active-page") === "1";
-      } catch {}
-      if (!active) await authApi.logout();
-      return authApi.current();
-    })()
+    authApi.current()
       .then((r) => signedIn(r.user))
       .catch((e) => {
         setStatus((e as Error).message);
@@ -84,7 +80,7 @@ export default function App() {
       let queued: Record<string, unknown> = {};
       try {
         queued = JSON.parse(localStorage.getItem(prefix + "pending") || "{}");
-      } catch {}
+      } catch { }
       const state = { ...r.state, ...queued };
       setSnapshot({ ...r, state });
       setAgency(String(state["stpnd30.practice.unit"] || ""));
@@ -106,7 +102,7 @@ export default function App() {
       setOnline(false);
       setStatus(
         (e as Error).message +
-          " Dữ liệu chưa đồng bộ được giữ tại trình duyệt.",
+        " Dữ liệu chưa đồng bộ được giữ tại trình duyệt.",
       );
       try {
         const cache = JSON.parse(
@@ -121,36 +117,11 @@ export default function App() {
         setPending(
           JSON.parse(localStorage.getItem(prefix + "pending") || "{}"),
         );
-      } catch {}
+      } catch { }
     }
   }
   useEffect(() => {
     if (user) void refresh();
-  }, [user?.id]);
-  useEffect(() => {
-    if (!user) return;
-    let ended = false;
-    const end = () => {
-      if (ended) return;
-      ended = true;
-      try {
-        sessionStorage.removeItem("workbench.active-page");
-      } catch {}
-      setAccount();
-      setSelected(null);
-      setUser(null);
-      setSnapshot({ templates: [], units: [], state: {} });
-      void authApi.logoutOnPageExit().catch(() => {});
-    };
-    const visibility = () => {
-      if (document.visibilityState === "hidden") end();
-    };
-    document.addEventListener("visibilitychange", visibility);
-    window.addEventListener("pagehide", end);
-    return () => {
-      document.removeEventListener("visibilitychange", visibility);
-      window.removeEventListener("pagehide", end);
-    };
   }, [user?.id]);
   useEffect(() => {
     const reconnect = () => {
@@ -176,9 +147,9 @@ export default function App() {
     }
     try {
       const operation = saveTail.current
-        .catch(() => {})
+        .catch(() => { })
         .then(() => workspaceApi.saveState(key, value));
-      saveTail.current = operation.then(() => {});
+      saveTail.current = operation.then(() => { });
       await operation;
       queued = JSON.parse(localStorage.getItem(prefix + "pending") || "{}");
       if (JSON.stringify(queued[key]) === JSON.stringify(value))
@@ -192,7 +163,7 @@ export default function App() {
       setOnline(false);
       setStatus(
         (e as Error).message +
-          " Đã giữ bản lưu tại trình duyệt, đang chờ đồng bộ.",
+        " Đã giữ bản lưu tại trình duyệt, đang chờ đồng bộ.",
       );
       return false;
     }
@@ -202,17 +173,17 @@ export default function App() {
     : [];
   const tags = useMemo(
     () =>
-      [...new Set(snapshot.templates.flatMap((t) => t.tags || [t.cat]))].sort(
+      [...new Set(snapshot.templates.flatMap(templateTags))].sort(
         (a, b) => a.localeCompare(b, "vi"),
       ),
     [snapshot.templates],
   );
   const records = snapshot.templates.filter(
     (t) =>
-      norm([t.id, t.title, t.summary, ...(t.tags || [])].join(" ")).includes(
+      norm(t.title).includes(
         norm(q),
       ) &&
-      tag.every((x) => (t.tags || [t.cat]).includes(x)) &&
+      tag.every((x) => templateTags(t).includes(x)) &&
       (!unit.length || unit.some((x) => t.units?.includes(x))) &&
       (!level || t.levels?.includes(level)) &&
       (!favorites || fav.includes(t.id)),
@@ -242,31 +213,7 @@ export default function App() {
     }
   }
   return (
-    <>
-      {!admin && (
-        <AccountBar
-          user={user}
-          admin={admin}
-          home={() => setAdmin(false)}
-          manage={() => setAdmin(true)}
-          password={() => setPassword(true)}
-          logout={() => void logout()}
-        />
-      )}
-      {!admin && (
-        <div
-          role="status"
-          className={"connection-status " + (online ? "" : "failed")}
-        >
-          {status}{" "}
-          {Object.keys(pending).length > 0 && (
-            <span>{Object.keys(pending).length} mục chờ đồng bộ</span>
-          )}
-          <button className="btn" onClick={() => void refresh()}>
-            Kết nối lại
-          </button>
-        </div>
-      )}
+    <div className={admin && user.role !== "nguoidung" ? undefined : "reference-catalog"} data-theme={dark ? "dark" : "light"}>
       {admin && user.role !== "nguoidung" ? (
         <Admin
           user={user}
@@ -276,6 +223,14 @@ export default function App() {
         />
       ) : (
         <Catalog
+          dark={dark}
+          toggleTheme={() => setDark(v => !v)}
+          aiConnected={!!(connection.key && connection.model)}
+          account={<AccountBar compact user={user} admin={admin} home={() => setAdmin(false)} manage={() => setAdmin(true)} password={() => setPassword(true)} logout={() => void logout()} />}
+          sync={<div role="status" className={"connection-status " + (online ? "" : "failed")}>
+            {status}{" "}{Object.keys(pending).length > 0 && <span>{Object.keys(pending).length} mục chờ đồng bộ</span>}
+            <button className="btn btn-sm" onClick={() => void refresh()}>Kết nối lại</button>
+          </div>}
           templates={snapshot.templates}
           records={records}
           tags={tags}
@@ -314,11 +269,12 @@ export default function App() {
           item={selected}
           saved={
             snapshot.state["workbench.draft." + selected.id] as
-              Draft | undefined
+            Draft | undefined
           }
           agency={agency}
           department={department}
           connection={connection}
+          units={snapshot.units}
           setConnection={setConnection}
           close={() => setSelected(null)}
           save={(d) => save("workbench.draft." + selected.id, d)}
@@ -338,6 +294,6 @@ export default function App() {
       <footer hidden className="text-center text-xs text-slate-400 p-7">
         Xưởng văn bản hành chính · Kiểm tra nội dung trước khi ban hành
       </footer>
-    </>
+    </div>
   );
 }

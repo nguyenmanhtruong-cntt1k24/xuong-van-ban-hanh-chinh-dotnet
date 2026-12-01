@@ -1,17 +1,28 @@
 /** Nhận các block văn bản và hiển thị bản xem trước bố cục giấy/bảng/chữ ký. */
 import type { Block } from "../types/models";
 
-export function Paper({ blocks }: { blocks: Block[] }) {
+function paperText(value: unknown) {
+  return String(value ?? "").split(/(\[[^\]\n]+\]|\{\{[^}\n]+\}\})/g).map((text, i) =>
+    /^(\[|\{\{)/.test(text) ? <span className="ph" key={i}>{text}</span> : text,
+  );
+}
+
+export function Paper({ blocks, text }: { blocks: Block[]; text?: string }) {
+  // Mẫu tự thêm có thể chỉ có nội dung, không có các khối bố cục.
+  const visibleBlocks: Block[] = blocks.length ? blocks : (text || "").split(/\r?\n/).map(line => ({
+    k: /^\s*#{1,6}\s+/.test(line) ? "title" : "p",
+    t: line.replace(/^\s*#{1,6}\s+/, "").replace(/\*\*([^*]+)\*\*/g, "$1") || "\u00a0",
+  }));
   return (
     <div className="paper">
-      {blocks.map((b, i) =>
+      {visibleBlocks.map((b, i) =>
         b.k === "table" ? (
           <table key={i}>
             <tbody>
               {b.rows?.map((r, j) => (
                 <tr key={j}>
                   {r.map((c, k) => (
-                    <td key={k}>{c}</td>
+                    <td key={k}>{paperText(c)}</td>
                   ))}
                 </tr>
               ))}
@@ -20,32 +31,32 @@ export function Paper({ blocks }: { blocks: Block[] }) {
         ) : b.k === "head" ? (
           <div key={i}>
             <div className="head-grid">
-              <p>{[b.l1, b.l2].filter(Boolean).join("\n")}</p>
+              <p>{paperText([b.l1, b.l2].filter(Boolean).join("\n"))}</p>
               <p>
-                <b>{String(b.r1 || "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM")}</b>
+                <b>{paperText(b.r1 || "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM")}</b>
                 <br />
-                {String(b.r2 || "Độc lập - Tự do - Hạnh phúc")}
+                {paperText(b.r2 || "Độc lập - Tự do - Hạnh phúc")}
               </p>
             </div>
             <div className="head-grid">
-              <p>{String(b.no || "")}</p>
+              <p>{paperText(b.no)}</p>
               <p>
-                <i>{String(b.dt || "")}</i>
+                <i>{paperText(b.dt)}</i>
               </p>
             </div>
-            {Boolean(b.vv) && <p>{String(b.vv)}</p>}
+            {Boolean(b.vv) && <p>{paperText(b.vv)}</p>}
           </div>
         ) : b.k === "sign" ? (
           <div key={i} className="sign-grid">
             <p>
-              {((b.left as string[]) || [])
+              {paperText(((b.left as string[]) || [])
                 .filter((x) => x !== "__gap__")
-                .join("\n")}
+                .join("\n"))}
             </p>
             <p className="center">
-              {((b.right as string[]) || [])
+              {paperText(((b.right as string[]) || [])
                 .map((x) => (x === "__gap__" ? "\n\n" : x))
-                .join("\n")}
+                .join("\n"))}
             </p>
           </div>
         ) : (
@@ -53,13 +64,13 @@ export function Paper({ blocks }: { blocks: Block[] }) {
             key={i}
             className={
               ["title", "h", "cb"].includes(b.k)
-                ? "center"
+                ? "center " + (b.k === "title" ? "tt" : b.k === "h" ? "h" : "ct b")
                 : b.k === "note"
                   ? "note"
-                  : ""
+                  : b.k === "p" ? "pp" : "pl"
             }
           >
-            {window.templateFields.blockText(b)}
+            {paperText(window.templateFields.blockText(b))}
           </p>
         ),
       )}

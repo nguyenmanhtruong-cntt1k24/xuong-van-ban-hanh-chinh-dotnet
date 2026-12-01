@@ -91,5 +91,5 @@ public static partial class Auth
         db.Accounts.UpdatePassword(encoded, user.Id);
         db.Accounts.RevokeAccountSessions(user.Id);
     }
-    public static void SetCookie(HttpContext context, string token) => context.Response.Cookies.Append(Cookie, token, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = context.Request.IsHttps || TunnelOptions.IsValidated(context), Path = "/", MaxAge = token.Length > 0 ? TimeSpan.FromDays(7) : TimeSpan.Zero });
+    public static void SetCookie(HttpContext context, string token) => context.Response.Cookies.Append(Cookie, token, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = context.Request.IsHttps || TunnelOptions.IsValidated(context), Path = "/", MaxAge = token.Length > 0 ? null : TimeSpan.Zero });
 }

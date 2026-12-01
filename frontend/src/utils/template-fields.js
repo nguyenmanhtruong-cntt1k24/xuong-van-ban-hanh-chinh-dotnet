@@ -108,15 +108,16 @@
         ({label, uncertain} = info);
       }
       let key = label;
-      if (!explicit) {
-        if (reserved.has(label)) label += ' · ô trống';
+      if (!explicit || !['{{dv}}', '{{bp}}'].includes(token)) {
+        if (!explicit && reserved.has(label)) label += ' · ô trống';
         const count = (occurrences.get(label) || 0) + 1;
         occurrences.set(label, count);
         key = count === 1 ? label : `${label} (${count})`;
         // Inferred occurrences never alias a named explicit field.
         while (byKey.has(key)) key += ' · ô riêng';
       }
-      const field = {key, label:key, token, start, end, explicit, uncertain, manual:!!match.manual};
+      const context = clean(text.slice(Math.max(0, start - 80), start) + ' ⟦' + token + '⟧ ' + text.slice(end, end + 100));
+      const field = {key, label:key, token, start, end, context, explicit, uncertain, manual:!!match.manual};
       tokens.push(field);
       if (!byKey.has(key)) {byKey.set(key, field);fields.push(field);}
     }

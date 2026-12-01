@@ -1,4 +1,4 @@
-# Frontend React
+﻿# Frontend React
 
 ## Tổ chức phương thức gọi API
 
@@ -73,6 +73,18 @@ Tổ chức theo trách nhiệm và import trực tiếp, đối chiếu [bullet
 
 Kiểm thử với API giả lập không chứng minh tích hợp SQL/nhà cung cấp AI; cần chạy kiểm thử độc lập với backend và database thử. Không sử dụng database production để ghi dữ liệu kiểm thử.
 
-## Giữ giao diện cũ
+## Giao diện theo mẫu Trường Đại học Hải Phòng
 
-Giao diện dùng lại palette, phông chữ và stylesheet của bản `web-thuc-hanh`: masthead navy, điểm nhấn brass, bộ lọc chip, danh mục hai cột, form đăng nhập một thẻ, sidebar quản trị và form soạn thảo hai cột. Các stylesheet gốc nằm trong `src/styles/legacy`; `compat.css` chỉ điều chỉnh việc dùng lại trong các component React. Literata và Be Vietnam Pro tải từ Google Fonts như bản cũ; khi không có mạng sử dụng phông dự phòng.
+Frontend tiếp tục dùng React 19 + TypeScript + Vite + Tailwind CSS 4. Bố cục được chuyển từ file `Giao diện Web prompt văn bản hành chính.html` của người dùng sang JSX; không nhúng iframe hoặc chạy script DOM của bản HTML.
+
+- `pages/CatalogPage.tsx`: bộ lọc, tìm kiếm, yêu thích, thông tin tự điền và thao tác với mẫu. Giữ chọn nhiều thẻ/đơn vị; tìm kiếm cả nội dung câu lệnh.
+- `components/CatalogLayout.tsx`: thanh nhận diện trường, giới thiệu, hướng dẫn, nguyên tắc và chân trang. Logo PNG và sprite SVG lấy trực tiếp từ mẫu do người dùng cung cấp.
+- `components/TemplateDetail.tsx`: ngăn chi tiết bằng native dialog, hai tab câu lệnh/xem trước, chuyển mẫu và sao chép liên kết.
+- `components/DocumentComposer.tsx`: ba vùng thông tin/bản thảo/xem trước trên desktop; tab chuyển vùng dưới 1280px. Giữ xử lý trường, biên tập, bản nháp, API AI và xuất Word hiện có.
+- `styles/catalog.css`: token và CSS tham chiếu được giới hạn trong `.reference-catalog`; dùng Tailwind `@apply` cho phần tích hợp React. Stylesheet quản trị/đăng nhập hiện có vẫn nằm trong `styles/legacy`.
+
+Màu xanh Hải Phòng, trắng và vàng; font Barlow Condensed, Be Vietnam Pro, JetBrains Mono và Tinos. Chế độ sáng/tối được ghi nhớ riêng cho giao diện React. Tài khoản, đổi mật khẩu và lối vào quản trị nằm trong menu ở thanh tiện ích. Dữ liệu thư viện vẫn lấy qua API hiện có, không thay bằng JSON hardcode từ mẫu HTML.
+
+Tham khảo cách phân chia trách nhiệm từ [bulletproof-react](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md); không sao chép mã của dự án ngoài. Không thay backend, cấu hình API, dependency hoặc database.
+
+Bằng chứng kiểm tra giao diện và kịch bản API giả lập: `outputs/ui-react-20261201` ở thư mục gốc workspace. Lưu ý: kiểm thử UI giả lập không chứng minh tích hợp database/AI/xuất Word thật.

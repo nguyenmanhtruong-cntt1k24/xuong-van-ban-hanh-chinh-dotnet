@@ -29,7 +29,7 @@ public static class Management
     public static List<string> EnsureTags(IUnitOfWork db, IEnumerable<string> names)
     {
         LockTags(db); var result = new List<string>();
-        foreach (var name in SplitTags(names))
+        foreach (var name in names.Select(n => n.Trim()).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             J.Require(name.Length <= 40, "Tên thẻ tối đa 40 ký tự.");
             var row = db.Catalog.FindTagName(name);
@@ -44,7 +44,7 @@ public static class Management
         foreach (var (key, max) in Fields) J.Text(data, key, max);
         data.Boolean("active");
         if (data.ContainsKey("fieldRules")) Storage.ValidateRules(data.String("body"), data["fieldRules"]);
-        if (data.ContainsKey("tags")) { var tags = data.Strings("tags"); J.Require(tags.Count <= 12 && tags.All(t => t.Trim().Length is >= 1 and <= 40) && SplitTags(tags).Count <= 12, "Tối đa 12 thẻ, mỗi thẻ từ 1 đến 40 ký tự."); }
+        if (data.ContainsKey("tags")) { var tags = data.Strings("tags"); J.Require(tags.Count <= 12 && tags.All(t => t.Trim().Length is >= 1 and <= 40), "Tối đa 12 thẻ, mỗi thẻ từ 1 đến 40 ký tự."); }
         if (data.ContainsKey("units")) Storage.ValidateUnits(db, data);
         if (data.ContainsKey("levels")) { var levels = data.Strings("levels"); J.Require(levels.Count > 0 && levels.All(Storage.Levels.Contains), "Chọn ít nhất một vai trò sử dụng mẫu hợp lệ."); }
         if (data.ContainsKey("cat")) J.Text(data, "cat", 250);
@@ -58,7 +58,7 @@ public static class Management
     {
         var kind = data.String("kind");
         if (kind is "create-user" or "edit-user" or "delete-user" or "user") return ManageUser(db, user, data);
-        if (kind is "create-tag" or "rename-tag" or "delete-tag" or "merge-tag") return ManageTag(db, user, data);
+        if (kind is "create-tag" or "rename-tag" or "delete-tag" or "merge-tag" or "split-tag") return ManageTag(db, user, data);
         if (kind is "create-unit" or "rename-unit" or "delete-unit") return ManageUnit(db, user, data);
         Auth.Check(db, user, kind is "delete-template" or "restore-template" or "export-content" or "import-content");
         if (kind == "export-content") return new JsonObject { ["bundle"] = Bundle.Export(db) };
@@ -149,7 +149,33 @@ public static class Management
         if (kind is "create-tag" or "rename-tag") { name = J.Text(data, "name", 40); J.Require(!name.Contains(','), "Mỗi lần nhập một thẻ riêng, không dùng dấu phẩy."); J.Require(db.Catalog.FindDuplicateTag(name, id) is null, "Tên thẻ đã tồn tại."); }
         if (kind == "create-tag") { db.Catalog.InsertTag(name); Audit(db, user, kind, name!); return new JsonObject(); }
         var old = rows.FirstOrDefault(r => r.Id == id); J.Require(old is not null, "Không tìm thấy thẻ. Vui lòng tải lại danh sách.");
-        if (kind == "merge-tag") { var target = data.Integer("targetId"); J.Require(target != id, "Chọn một thẻ đích khác thẻ nguồn."); name = rows.FirstOrDefault(r => r.Id == target)?.Name; J.Require(name is not null, "Không tìm thấy thẻ đích."); }
+        if (kind == "merge-tag") {
+            var targetId = data.Integer("targetId"); J.Require(targetId != id, "Chọn một thẻ khác để gộp.");
+            var target = rows.FirstOrDefault(r => r.Id == targetId); J.Require(target is not null, "Không tìm thấy thẻ.");
+            name = string.Join(", ", SplitTags([old!.Name, target!.Name]));
+            J.Require(name.Length <= 40, "Tên thẻ gộp tối đa 40 ký tự.");
+            EnsureTags(db, [name]);
+            foreach (var r in db.Templates.LockAll()) {
+                var item = Db.Object(r.ContentJson);
+                if (!item.Strings("tags").Any(t => t == old.Name || t == target.Name)) continue;
+                TagMembership.Merge(item, old.Name, target.Name, name);
+                Write(db, user, r.Id, item, r.IsActive, r.IsDeleted, kind);
+            }
+            if (old.Name != name) db.Catalog.DeleteTag(id);
+            if (target.Name != name) db.Catalog.DeleteTag(targetId);
+            Audit(db, user, kind, old.Name + " + " + target.Name + " → " + name); return new JsonObject();
+        }
+        if (kind == "split-tag") {
+            var names = SplitTags([old!.Name]); J.Require(names.Count > 1, "Thẻ này không có nhiều tên để tách.");
+            EnsureTags(db, names);
+            foreach (var r in db.Templates.LockAll()) {
+                var item = Db.Object(r.ContentJson); if (!item.Strings("tags").Contains(old.Name)) continue;
+                TagMembership.Split(item, old.Name);
+                item["tags"] = J.Array(EnsureTags(db, item.Strings("tags")));
+                Write(db, user, r.Id, item, r.IsActive, r.IsDeleted, kind);
+            }
+            db.Catalog.DeleteTag(id); Audit(db, user, kind, old.Name); return new JsonObject();
+        }
         Propagate(db, user, "tags", old!.Name, name, kind);
         if (kind == "rename-tag") db.Catalog.RenameTag(name, id); else db.Catalog.DeleteTag(id);
         Audit(db, user, kind, old!.Name + (name is not null ? " → " + name : "")); return new JsonObject();

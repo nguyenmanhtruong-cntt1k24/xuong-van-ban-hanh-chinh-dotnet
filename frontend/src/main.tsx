@@ -8,6 +8,7 @@ import "./styles/legacy/admin.css";
 import "./styles/legacy/workspace.css";
 import "./styles/legacy/template-field-editor.css";
 import "./styles/legacy/compat.css";
+import "./styles/catalog.css";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(<App />);

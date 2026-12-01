@@ -43,12 +43,13 @@ Nội dung theo ảnh đã cung cấp:
 
 - “e cấu trúc lại cho rõ ràng, file ts để chứa api”
 - “chia rõ các phương thức post, get, put, delete”
-
-Các việc cần đáp ứng:
+  Các việc cần đáp ứng:
 
 - Tổ chức frontend rõ ràng, tách phần gọi API vào các file TypeScript.
 - Có cấu hình địa chỉ backend dễ tìm và dễ hiểu; người đọc nhìn thấy URL cụ thể và biết cấu hình được sử dụng ở đâu.
 - Thể hiện rõ GET, POST, PUT, DELETE trong phần gọi API và bảo đảm backend hỗ trợ các phương thức thực sự sử dụng.
+- Sau khi sửa xong, đẩy source đã cập nhật lên GitHub.
+- Địa chỉ `https://localhost:7223` trong ảnh là ví dụ; cấu hình cần trỏ đến địa chỉ backend thực tế.
 
 Lưu ý: Thầy chưa chỉ định một kiểu kiến trúc frontend cụ thể. Chia theo loại file/trách nhiệm là phương án người dùng đã chọn trong trao đổi sau đó.
 
@@ -105,4 +106,4 @@ Không bắt buộc có `hooks/` hay thêm thư mục khác khi chưa có nhu c�
 - Những phương án như Vite proxy, tên file cụ thể hoặc thư mục cụ thể là lựa chọn triển khai; không tự coi là nguyên văn yêu cầu của thầy.
 - Sửa source local không đồng nghĩa đã cập nhật GitHub hoặc triển khai website. Các việc đó cần được thực hiện theo yêu cầu tương ứng của người dùng.
 
-Cập nhật ngày 30/11/2026 theo nội dung hội thoại và ảnh người dùng cung cấp.
+Cập nhật ngày 01/12/2026 theo nội dung hội thoại và ảnh người dùng cung cấp.

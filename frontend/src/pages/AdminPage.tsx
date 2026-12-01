@@ -490,6 +490,12 @@ export function Admin({
                                 Gộp thẻ
                               </button>
                             )}
+                            {section === "tags" && admin && t.name.includes(",") && (
+                              <button className="btn" disabled={busy} onClick={() => void mutate(
+                                () => adminApi.splitTag(t.id),
+                                `Tách “${t.name}” và trả từng mẫu về đúng thẻ gốc trước khi gộp? Mẫu vốn thuộc cả hai thẻ sẽ giữ cả hai.`,
+                              )}>Tách thẻ</button>
+                            )}
                             {admin && (
                               <button
                                 className="btn danger"
@@ -735,7 +741,7 @@ export function Admin({
                 new FormData(e.currentTarget).get("target"),
               );
               if (
-                !confirm("Gộp thẻ nguồn vào thẻ đích trên các mẫu liên quan?")
+                !confirm("Gộp tên hai thẻ bằng dấu phẩy và chuyển toàn bộ mẫu của cả hai vào thẻ gộp? Mỗi mẫu chỉ tính một lần.")
               )
                 return;
               try {
@@ -745,7 +751,7 @@ export function Admin({
             }}
           >
             <label className="field">
-              Thẻ đích
+              Thẻ muốn gộp cùng
               <select name="target" required>
                 {data.tags
                   .filter((t) => t.id !== merge.id)

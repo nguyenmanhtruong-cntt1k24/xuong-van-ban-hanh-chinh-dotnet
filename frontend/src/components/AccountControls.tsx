@@ -11,6 +11,7 @@ export function AccountBar({
   manage,
   password,
   logout,
+  compact = false,
 }: {
   user: User;
   admin: boolean;
@@ -18,7 +19,20 @@ export function AccountBar({
   manage: () => void;
   password: () => void;
   logout: () => void;
+  compact?: boolean;
 }) {
+  if (compact) return (
+    <details className="catalog-account">
+      <summary aria-label="Tài khoản và quản lý"><span className="account-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span><span className="account-name">{user.name}</span></summary>
+      <div className="account-dropdown">
+        <strong>{user.name}</strong><span className="account-role">{roles[user.role]}</span>
+        <button onClick={e => { home(); e.currentTarget.closest("details")?.removeAttribute("open"); }}>Trang soạn thảo</button>
+        {user.role !== "nguoidung" && <button onClick={manage} aria-pressed={admin}>Quản lý</button>}
+        <button onClick={e => { password(); e.currentTarget.closest("details")?.removeAttribute("open"); }}>Đổi mật khẩu</button>
+        <button onClick={logout}>Đăng xuất</button>
+      </div>
+    </details>
+  );
   return (
     <div className="account-bar">
       <strong>

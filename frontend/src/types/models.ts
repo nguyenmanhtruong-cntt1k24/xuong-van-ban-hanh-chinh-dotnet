@@ -61,6 +61,7 @@ export type Snapshot = {
   state: Record<string, unknown>;
 };
 export type Field = {
+  context?: string;
   key: string;
   label: string;
   token: string;

@@ -1,5 +1,5 @@
 /** Hộp thoại dùng chung: khóa cuộn nền, đóng bằng Escape hoặc bấm nền. */
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export function Modal({
   title,
@@ -14,20 +14,35 @@ export function Modal({
   wide?: boolean;
   kind?: "default" | "studio" | "settings";
 }) {
+  const container = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(close);
+  closeRef.current = close;
   useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const focusable = () => Array.from(container.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], summary, [tabindex="0"]') || []).filter(el => el.getClientRects().length > 0);
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (document.querySelectorAll(".modal-backdrop").item(document.querySelectorAll(".modal-backdrop").length - 1) !== container.current) return;
+      if (e.key === "Escape") { e.preventDefault(); closeRef.current(); }
+      if (e.key === "Tab") {
+        const items = focusable(), first = items[0], last = items.at(-1);
+        if (!first || !last) return;
+        if (e.shiftKey && (document.activeElement === first || !container.current?.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (document.activeElement === last || !container.current?.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+      }
     };
     document.addEventListener("keydown", handler);
     const old = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    focusable()[0]?.focus();
     return () => {
       document.removeEventListener("keydown", handler);
       document.body.style.overflow = old;
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
-  }, [close]);
+  }, []);
   return (
     <div
+      ref={container}
       className="modal-backdrop"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();

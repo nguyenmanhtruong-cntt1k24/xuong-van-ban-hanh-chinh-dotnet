@@ -2,6 +2,10 @@
 import { useState, useMemo } from "react";
 import { Modal } from "./Modal";
 import { Paper } from "./DocumentPaper";
+import { DocumentTableEditor } from "./DocumentTableEditor";
+import { preserveTableEdits } from "../utils/documentTables";
+import { TemplateTags } from "./TemplateTags";
+import { CatalogIcon as Icon } from "./CatalogIcon";
 import { aiApi, type AIMode, type AIConnection } from "../api/aiApi";
 import { documentExportApi } from "../api/documentExportApi";
 import { download } from "../utils/ui";
@@ -12,12 +16,18 @@ function fillBlocks(
   values: Record<string, string>,
   infer: boolean,
 ): Block[] {
+  const model = window.templateFields.parse(blocks.map(b => window.templateFields.blockText(b)).join("\n\n"), { infer });
+  const occurrences = new Map<string, string[]>();
+  for (const field of model.tokens) {
+    occurrences.set(field.token, [...(occurrences.get(field.token) || []), field.key]);
+  }
   const fill = (o: unknown): unknown =>
     typeof o === "string"
-      ? window.templateFields.fill(
-          window.templateFields.parse(o, { infer }),
-          values,
-        ).text
+      ? (() => {
+        const part = window.templateFields.parse(o, { infer });
+        const remapped = { ...part, tokens: part.tokens.map(field => ({ ...field, key: occurrences.get(field.token)?.shift() || field.key })) };
+        return window.templateFields.fill(remapped, values).text;
+      })()
       : Array.isArray(o)
         ? o.map(fill)
         : o && typeof o === "object"
@@ -31,6 +41,7 @@ export function Composer({
   saved,
   agency,
   department,
+  units,
   connection,
   setConnection,
   close,
@@ -40,6 +51,7 @@ export function Composer({
   saved?: Draft;
   agency: string;
   department: string;
+  units: string[];
   connection: AIConnection;
   setConnection: (v: AIConnection) => void;
   close: () => void;
@@ -47,27 +59,27 @@ export function Composer({
 }) {
   const source = useMemo(() => window.templateFields.source(item), [item]);
   const [values, setValues] = useState<Record<string, string>>(
-      saved?.values || {
-        "Cơ quan ban hành": agency,
-        "Đơn vị soạn thảo": department,
-      },
-    ),
+    saved?.values || {
+      "Cơ quan ban hành": agency,
+      "Đơn vị soạn thảo": department,
+    },
+  ),
     [text, setText] = useState(
       saved?.text ||
-        window.templateFields.fill(source.model, {
-          "Cơ quan ban hành": agency,
-          "Đơn vị soạn thảo": department,
-        }).text,
+      window.templateFields.fill(source.model, {
+        "Cơ quan ban hành": agency,
+        "Đơn vị soạn thảo": department,
+      }).text,
     ),
     [context, setContext] = useState(saved?.context || ""),
     [dirty, setDirty] = useState(saved?.dirty ?? false),
     [blocks, setBlocks] = useState<Block[]>(
       saved?.blocks ||
-        fillBlocks(
-          source.blocks,
-          { "Cơ quan ban hành": agency, "Đơn vị soạn thảo": department },
-          !item.preview?.length,
-        ),
+      fillBlocks(
+        source.blocks,
+        { "Cơ quan ban hành": agency, "Đơn vị soạn thảo": department },
+        !item.preview?.length,
+      ),
     ),
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false),
@@ -75,18 +87,28 @@ export function Composer({
     [changed, setChanged] = useState(false);
   const [ranges, setRanges] = useState<Range[]>(
     saved?.fieldRanges?.length
-      ? saved.fieldRanges
+      ? (() => {
+        const keys = new Map<string, string[]>();
+        for (const field of source.model.tokens) keys.set(field.token, [...(keys.get(field.token) || []), field.key]);
+        const counts = new Map<string, number>();
+        for (const range of saved.fieldRanges) counts.set(range.token, (counts.get(range.token) || 0) + 1);
+        const safeTokens = new Set([...keys].filter(([token, entries]) => counts.get(token) === entries.length).map(([token]) => token));
+        return saved.fieldRanges.filter(range => safeTokens.has(range.token)).map(range => ({ ...range, key: keys.get(range.token)!.shift()! }));
+      })()
       : saved?.text
         ? window.templateFields.recover(
-            source.model,
-            saved.values || {},
-            saved.text,
-          )
+          source.model,
+          saved.values || {},
+          saved.text,
+        )
         : window.templateFields.fill(source.model, {
-            "Cơ quan ban hành": agency,
-            "Đơn vị soạn thảo": department,
-          }).ranges,
+          "Cơ quan ban hành": agency,
+          "Đơn vị soạn thảo": department,
+        }).ranges,
   );
+  const [pane, setPane] = useState<"form" | "draft" | "paper">("form");
+  const [showConnection, setShowConnection] = useState(false);
+  const filledCount = source.fields.filter(f => values[f.key]?.trim()).length;
   function updateField(key: string, value: string) {
     const nextValues = { ...values, [key]: value };
     setValues(nextValues);
@@ -108,11 +130,19 @@ export function Composer({
           other.end += delta;
         }
     }
+    const nextBlocks = preserveTableEdits(
+      fillBlocks(source.blocks, values, !item.preview?.length), blocks,
+      fillBlocks(source.blocks, nextValues, !item.preview?.length),
+    );
+    if (!dirty && nextBlocks.length) {
+      nextText = nextBlocks.map(block => window.templateFields.blockText(block)).filter(Boolean).join("\n\n");
+      setRanges(window.templateFields.recover(source.model, nextValues, nextText));
+    } else setRanges(nextRanges);
     setText(nextText);
-    setRanges(nextRanges);
-    setBlocks(fillBlocks(source.blocks, nextValues, !item.preview?.length));
+    setBlocks(nextBlocks);
     if (
       !nextRanges.some((r) => r.key === key) &&
+      source.fields.some((f) => f.key === key) &&
       !source.fields.find((f) => f.key === key)?.promptOnly
     )
       setMsg(
@@ -147,6 +177,15 @@ export function Composer({
     setDirty(true);
     setChanged(true);
   }
+  function changeTable(index: number, rows: string[][]) {
+    if (dirty) return;
+    const next = blocks.map((block, i) => i === index ? { ...block, rows } : block);
+    const nextText = next.map(block => window.templateFields.blockText(block)).filter(Boolean).join("\n\n");
+    setBlocks(next);
+    setText(nextText);
+    setRanges(window.templateFields.recover(source.model, values, nextText));
+    setChanged(true);
+  }
   const prompt =
     window.templateFields.fill(source.bodyModel, values).text +
     "\n\nTHÔNG TIN ĐÃ ĐIỀN:\n" +
@@ -171,6 +210,7 @@ export function Composer({
     setDirty(false);
     setChanged(true);
     setMsg("Đã tạo bản thảo từ mẫu.");
+    setPane("draft");
   }
   async function runAI(mode: AIMode) {
     if (!connection.key || !connection.model)
@@ -200,6 +240,7 @@ export function Composer({
         setRanges([]);
         setDirty(true);
         setChanged(true);
+        setPane("draft");
       }
       setMsg("Đã nhận kết quả AI.");
     } catch (e) {
@@ -230,18 +271,48 @@ export function Composer({
       title={item.id + " · " + item.title}
       close={leave}
     >
-      <div className="studio-body">
-        <section className="p-5 space-y-4 border-r border-slate-200 bg-slate-50/70">
-          <h3 className="font-semibold">Thông tin văn bản</h3>
+      <header className="st-head">
+        <div className="st-id"><span className="code">{item.id}</span><div><h2>{item.title}</h2><TemplateTags item={item} /></div></div>
+        <button className="btn btn-glass btn-sm" onClick={() => { setPane("form"); setShowConnection(v => !v); }}><Icon name="spark" /><span className="ai-label">Kết nối AI</span></button>
+        <button className="btn btn-glass btn-sm btn-icon" onClick={leave} aria-label="Đóng khung soạn thảo"><Icon name="x" /></button>
+      </header>
+      <nav className="st-tabs" role="tablist" aria-label="Khu vực soạn thảo" onKeyDown={e => {
+        const panes = ["form", "draft", "paper"] as const;
+        const i = panes.indexOf(pane);
+        const next = e.key === "ArrowRight" ? panes[(i + 1) % 3] : e.key === "ArrowLeft" ? panes[(i + 2) % 3] : e.key === "Home" ? "form" : e.key === "End" ? "paper" : null;
+        if (next) { e.preventDefault(); setPane(next); document.getElementById("studio-tab-" + next)?.focus(); }
+      }}>
+        {([["form", "Thông tin"], ["draft", "Bản thảo"], ["paper", "Xem trước"]] as const).map(([key, label]) => <button key={key} id={"studio-tab-" + key} role="tab" aria-selected={pane === key} aria-controls={"studio-pane-" + key} tabIndex={pane === key ? 0 : -1} onClick={() => setPane(key)}>{label}</button>)}
+      </nav>
+      <div className="st-body">
+        <section id="studio-pane-form" className={"pane " + (pane === "form" ? "on" : "")} aria-label="Thông tin văn bản">
+          <div className="pane-head"><h3>Thông tin văn bản</h3><span className="small muted">{filledCount} / {source.fields.length} ô đã điền</span></div>
+          <div className="progress" aria-hidden="true"><span style={{ width: `${source.fields.length ? filledCount / source.fields.length * 100 : 0}%` }} /></div>
           <p className="muted">
             Điền các ô của mẫu. Các ô chưa điền sẽ được giữ nguyên.
           </p>
-          {source.fields.map((f) => (
+          <h4 className="small muted">THÔNG TIN CHUNG</h4>
+          <label className="field">
+            Cơ quan ban hành
+            <input aria-label="Cơ quan ban hành" value={values["Cơ quan ban hành"] || ""} onChange={e => updateField("Cơ quan ban hành", e.target.value)} />
+          </label>
+          <label className="field">
+            Đơn vị soạn thảo
+            <select aria-label="Đơn vị soạn thảo" value={values["Đơn vị soạn thảo"] || ""} onChange={e => updateField("Đơn vị soạn thảo", e.target.value)}>
+              <option value="">Chọn đơn vị soạn thảo</option>
+              {values["Đơn vị soạn thảo"] && !units.includes(values["Đơn vị soạn thảo"]) && <option value={values["Đơn vị soạn thảo"]}>{values["Đơn vị soạn thảo"]} (đã lưu)</option>}
+              {units.map(unit => <option key={unit} value={unit}>{unit}</option>)}
+            </select>
+            {!units.length && <span className="small muted">Chưa có đơn vị. Thêm tại Quản lý đơn vị.</span>}
+          </label>
+          <h4 className="small muted">CHỖ TRỐNG TRONG MẪU</h4>
+          {source.fields.filter(f => f.key !== "Cơ quan ban hành" && f.key !== "Đơn vị soạn thảo").map((f) => (
             <label className="field" key={f.key}>
               {f.label}
               {f.promptOnly ? " · câu lệnh AI" : ""}
               {f.uncertain ? " · cần kiểm tra" : ""}
               <textarea
+                aria-label={f.label}
                 rows={f.label.length > 40 ? 3 : 2}
                 value={values[f.key] || ""}
                 onChange={(e) => updateField(f.key, e.target.value)}
@@ -263,7 +334,7 @@ export function Composer({
           <button className="btn primary w-full" onClick={make}>
             Tạo từ mẫu đã điền
           </button>
-          <details className="panel !p-3">
+          <details className="composer-connection" open={showConnection} onToggle={e => setShowConnection(e.currentTarget.open)}>
             <summary>Kết nối AI</summary>
             <div className="space-y-3 mt-3">
               <p className="muted">
@@ -317,7 +388,7 @@ export function Composer({
             <pre className="text-xs whitespace-pre-wrap mt-3">{prompt}</pre>
           </details>
         </section>
-        <section className="p-5 space-y-4 min-w-0">
+        <section id="studio-pane-draft" className={"pane pane-draft min-w-0 " + (pane === "draft" ? "on" : "")} aria-label="Bản thảo">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold">Bản thảo có thể chỉnh sửa</h3>
             <span className="muted">
@@ -325,16 +396,18 @@ export function Composer({
                 ? "Đã biên tập"
                 : blocks.length
                   ? "Giữ bố cục mẫu"
-                  : "Chưa tạo mẫu"}
+                  : "Bản xem trước từ nội dung"}
             </span>
           </div>
           <textarea
+            id="draft"
             className="!text-base !leading-relaxed min-h-[480px]"
             style={{ fontFamily: '"Times New Roman",serif' }}
             aria-label="Nội dung bản thảo"
             value={text}
             onChange={(e) => editDraft(e.target.value)}
           />
+          <DocumentTableEditor blocks={blocks} disabled={dirty} change={changeTable} />
           <div className="actions">
             <button
               className="btn primary"
@@ -395,9 +468,9 @@ export function Composer({
                 setMsg(
                   missing.length
                     ? "Còn " +
-                        missing.length +
-                        " ô cần kiểm tra: " +
-                        missing.map((f) => f.label).join(", ")
+                    missing.length +
+                    " ô cần kiểm tra: " +
+                    missing.map((f) => f.label).join(", ")
                     : "Không tìm thấy ô trống được nhận diện. Hãy tự kiểm tra nội dung trước khi sử dụng.",
                 );
               }}
@@ -424,22 +497,18 @@ export function Composer({
               <p className="whitespace-pre-wrap text-sm">{review}</p>
             </section>
           )}
-          <details>
-            <summary>Xem bố cục mẫu đã điền</summary>
-            <div className="border border-slate-200 mt-3 overflow-x-auto">
-              {blocks.length ? (
-                <Paper blocks={blocks} />
-              ) : (
-                <p className="p-4 muted">Bấm Tạo từ mẫu để xem bố cục.</p>
-              )}
-            </div>
-          </details>
           <p className="muted">
             Word từ mẫu giữ bảng và bố cục. Khi biên tập hoặc dùng AI, Word sử
             dụng nội dung trong ô bản thảo.
           </p>
         </section>
+        <section id="studio-pane-paper" className={"pane " + (pane === "paper" ? "on" : "")} aria-label="Xem trước bố cục">
+          <div className="pane-head"><h3>Xem bố cục mẫu đã điền</h3></div>
+          <p className="small muted">Cập nhật ngay khi bạn điền thông tin. {dirty ? "Bản thảo đã biên tập; Word sử dụng nội dung trong ô bản thảo." : "Bố cục mẫu minh họa trước khi xuất Word."}</p>
+          <div className="composer-paper">{blocks.length || text.trim() ? <Paper blocks={dirty ? [] : blocks} text={text} /> : <p className="muted">Chưa có nội dung để xem trước.</p>}</div>
+        </section>
       </div>
     </Modal>
   );
 }
+

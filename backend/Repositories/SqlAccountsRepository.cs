@@ -16,7 +16,7 @@ internal sealed class SqlAccountsRepository(Db db) : IAccountsRepository
     public int InsertProfile(string profile) => db.Execute("INSERT dbo.HoSoTrinhDuyet(MaTruyCapBam) VALUES (@p0)", profile);
     public int InsertAccount(string username, string name, string passwordHash, string role, string profile, bool active) => Db.Int(db.Row("INSERT dbo.TaiKhoan(TenDangNhap,HoTen,MatKhauBam,VaiTro,MaTruyCapBam,DangHoatDong) OUTPUT INSERTED.MaTaiKhoan VALUES (@p0,@p1,@p2,@p3,@p4,@p5)", username, name, passwordHash, role, profile, active)![0]);
     public UserAccount? FindLogin(string username) => db.Entities<UserAccount>("SELECT * FROM dbo.TaiKhoan WHERE TenDangNhap=@p0 AND DaXoa=0", username).FirstOrDefault();
-    public int InsertSession(string tokenHash, int accountId) => db.Execute("INSERT dbo.PhienDangNhap(MaPhienBam,MaTaiKhoan,NgayHetHan) VALUES (@p0,@p1,DATEADD(day,7,SYSUTCDATETIME()))", tokenHash, accountId);
+    public int InsertSession(string tokenHash, int accountId) => db.Execute("INSERT dbo.PhienDangNhap(MaPhienBam,MaTaiKhoan,NgayHetHan) VALUES (@p0,@p1,CONVERT(datetime2,'9999-12-31T23:59:59'))", tokenHash, accountId);
     public int ResetLoginAttempts(string hash) => db.Execute("UPDATE dbo.GioiHanDangNhap SET SoLan=0 WHERE MaGioiHan=@p0", Db.HashParameter(hash));
     public int RevokeSession(string tokenHash) => db.Execute("UPDATE dbo.PhienDangNhap SET DaThuHoi=1 WHERE MaPhienBam=@p0", tokenHash);
     public UserAccount? LockPassword(int accountId) => db.Entities<UserAccount>("SELECT * FROM dbo.TaiKhoan WITH (UPDLOCK,HOLDLOCK) WHERE MaTaiKhoan=@p0", accountId).FirstOrDefault();

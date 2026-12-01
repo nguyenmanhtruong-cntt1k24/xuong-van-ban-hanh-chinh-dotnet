@@ -62,6 +62,7 @@ export const adminApi = {
     update("delete", "delete-" + kind, { id }),
   mergeTags: (id: number, targetId: number) =>
     update("post", "merge-tag", { id, targetId }),
+  splitTag: (id: number) => update("post", "split-tag", { id }),
   createUser: (user: UserInput) => update("post", "create-user", user),
   editUser: (id: number, user: UserInput) =>
     update("put", "edit-user", { id, ...user }),
