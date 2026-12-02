@@ -6,6 +6,12 @@ namespace VanBan;
 // Lưu nguồn gốc theo từng mẫu, không suy đoán từ tên hoặc nội dung văn bản.
 public static class TagMembership
 {
+    public static void Prune(JsonObject item)
+    {
+        if (item["tagOrigins"] is not JsonObject origins) return;
+        var tags = item.ContainsKey("tags") ? item.Strings("tags") : [];
+        foreach (var key in origins.Select(pair => pair.Key).Where(key => !tags.Contains(key)).ToArray()) origins.Remove(key);
+    }
     static List<string> Origins(JsonObject item, string tag)
     {
         if (item["tagOrigins"] is JsonObject origins && origins[tag] is JsonArray saved)

@@ -10,6 +10,7 @@ public static class WordExport
 {
     public static byte[] Make(JsonObject data)
     {
+        if (data["blocks"] is not null) Storage.ValidateBlocks(data["blocks"]);
         using var stream = new MemoryStream();
         using (var doc = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document, true))
         {
@@ -31,8 +32,9 @@ public static class WordExport
                     {
                         if (b["rows"] is not JsonArray rows || rows.Count == 0) continue;
                         J.Require(rows.Count <= 10000 && rows.All(r => r is JsonArray a && a.Count <= 100), "Bảng quá lớn hoặc không hợp lệ.");
-                        var table = new Table(new TableProperties(new TableBorders(new TopBorder { Val = BorderValues.Single, Size = 4 }, new BottomBorder { Val = BorderValues.Single, Size = 4 }, new LeftBorder { Val = BorderValues.Single, Size = 4 }, new RightBorder { Val = BorderValues.Single, Size = 4 }, new InsideHorizontalBorder { Val = BorderValues.Single, Size = 4 }, new InsideVerticalBorder { Val = BorderValues.Single, Size = 4 })));
-                        var columns = rows.Max(r => ((JsonArray)r!).Count);
+                        var table = new Table(new TableProperties(new TableBorders(new TopBorder { Val = BorderValues.Single, Size = 4 }, new LeftBorder { Val = BorderValues.Single, Size = 4 }, new BottomBorder { Val = BorderValues.Single, Size = 4 }, new RightBorder { Val = BorderValues.Single, Size = 4 }, new InsideHorizontalBorder { Val = BorderValues.Single, Size = 4 }, new InsideVerticalBorder { Val = BorderValues.Single, Size = 4 })));
+                        var columns = Math.Max(1, rows.Max(r => ((JsonArray)r!).Count));
+                        table.Append(new TableGrid(Enumerable.Range(0, columns).Select(_ => new GridColumn())));
                         foreach (var row in rows) { var cells = (JsonArray)row!; var tr = new TableRow(); for (int i = 0; i < columns; i++) tr.Append(new TableCell(P(i < cells.Count ? Plain(cells[i]) : ""))); table.Append(tr); } body.Append(table);
                     }
                     else if (k is "sign" or "copy")
@@ -64,7 +66,7 @@ public static class WordExport
     }
     static Table TwoColumns(IEnumerable<string> left, IEnumerable<string> right, bool center)
     {
-        var table = new Table(new TableProperties(new TableWidth { Width = "5000", Type = TableWidthUnitValues.Pct })); var row = new TableRow();
+        var table = new Table(new TableProperties(new TableWidth { Width = "5000", Type = TableWidthUnitValues.Pct }), new TableGrid(new GridColumn(), new GridColumn())); var row = new TableRow();
         foreach (var lines in new[] { left, right }) { var cell = new TableCell(new TableCellProperties(new TableCellWidth { Width = "2500", Type = TableWidthUnitValues.Pct })); var values = lines.ToList(); foreach (var line in values.Count == 0 ? [""] : values) cell.Append(P(line, center)); row.Append(cell); } table.Append(row); return table;
     }
 }

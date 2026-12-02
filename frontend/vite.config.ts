@@ -11,7 +11,8 @@ export default defineConfig(({ mode }) => {
     process.env.API_PROXY_TARGET || env.API_PROXY_TARGET || DEFAULT_BACKEND_URL;
   const base = apiBasePath(env.VITE_API_BASE_URL);
   const proxy = {
-    [base]: {
+    // Chỉ proxy endpoint API, không bắt nhầm module /api.config.ts.
+    [`^${base}(?:/|\\?|$)`]: {
       target,
       changeOrigin: false,
       rewrite: (path: string) => API_BASE_PATH + path.slice(base.length),

@@ -25,6 +25,14 @@ frontend/
 
 `global.json` chọn phiên bản .NET SDK; `.gitignore` và `.dockerignore` loại file riêng tư, dependency và kết quả build. Các file này là cấu hình công cụ, không phải ứng dụng chạy thêm.
 
+## Lưu ý khi chạy riêng trên Windows
+
+Mở hai terminal riêng cho backend và frontend, chạy bằng các lệnh bên dưới. Dùng `npm.cmd` để tránh PowerShell chặn `npm.ps1`. Nếu cổng đang bận, dừng ứng dụng cũ bằng Ctrl+C trong terminal của nó trước khi chạy lại. Nếu CMD hỏi `Terminate batch job (Y/N)?`, nhập `Y` rồi Enter.
+
+Giao diện ở http://127.0.0.1:5173; backend ở http://127.0.0.1:5080/api/health. Địa chỉ gốc backend có thể trả 404 khi không có bản build frontend trong wwwroot. Health cần trả `status=ready` và `database=connected`.
+
+Chuỗi SQL bên dưới là ví dụ, cần thay đúng server/database trên máy người chạy. Trên máy phát triển hiện tại đã kiểm tra với `localhost\SQL2025`, database `XuongVanBanHanhChinh`.
+
 ## 1. Chạy backend
 
 Cài .NET SDK 10.0.401 hoặc bản vá tương thích, SQL Server và Visual Studio hỗ trợ .NET 10 nếu dùng IDE.
@@ -33,7 +41,7 @@ Mở **`backend/VanBan.sln`** trong Visual Studio, chọn `VanBan.Api` làm star
 
 ```powershell
 cd backend
-$env:ConnectionStrings__DefaultConnection = 'Server=localhost\SQLEXPRESS;Database=VanBanDevelopment;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
+$env:ConnectionStrings__DefaultConnection = 'Server=.\SQL2025;Database=XuongVanBanHanhChinh;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet restore VanBan.sln
 dotnet run --project VanBan.Api.csproj -- --urls http://127.0.0.1:5080
@@ -47,8 +55,8 @@ Cài Node.js 22.12 trở lên (hoặc Node.js 24). Mở terminal thứ hai tại
 
 ```powershell
 cd frontend
-npm ci
-npm run dev
+npm.cmd ci
+npm.cmd run dev
 ```
 
 Mở **http://127.0.0.1:5173**. FE gọi `/api`, Vite chuyển tiếp tới BE **http://127.0.0.1:5080**. Đổi backend trong `frontend/api.config.ts` hoặc `API_PROXY_TARGET` của `frontend/.env.local`; xem [hướng dẫn FE](frontend/README.md).

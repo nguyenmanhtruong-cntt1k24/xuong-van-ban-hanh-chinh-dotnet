@@ -3,7 +3,7 @@
 import type { Block } from "../types/models";
 
 function paperText(value: unknown) {
-  return String(value ?? "").split(/(\[[^\]\n]+\]|\{\{[^}\n]+\}\})/g).map((text, i) =>
+  return (Array.isArray(value) ? value.join("\n") : String(value ?? "")).split(/(\[[^\]\n]+\]|\{\{[^}\n]+\}\})/g).map((text, i) =>
     /^(\[|\{\{)/.test(text) ? <span className="ph" key={i}>{text}</span> : text,
   );
 }
@@ -34,9 +34,11 @@ export function Paper({ blocks, text }: { blocks: Block[]; text?: string }) {
             <div className="head-grid">
               <p>{paperText([b.l1, b.l2].filter(Boolean).join("\n"))}</p>
               <p>
+                {!b.nq && <>
                 <b>{paperText(b.r1 || "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM")}</b>
                 <br />
                 {paperText(b.r2 || "Độc lập - Tự do - Hạnh phúc")}
+                </>}
               </p>
             </div>
             <div className="head-grid">
@@ -46,6 +48,7 @@ export function Paper({ blocks, text }: { blocks: Block[]; text?: string }) {
               </p>
             </div>
             {Boolean(b.vv) && <p>{paperText(b.vv)}</p>}
+            {Boolean(b.mk) && <p>{paperText(b.mk)}</p>}
           </div>
         ) : b.k === "sign" ? (
           <div key={i} className="sign-grid">

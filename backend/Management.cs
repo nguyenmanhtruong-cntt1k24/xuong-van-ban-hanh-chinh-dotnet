@@ -49,10 +49,11 @@ public static class Management
         if (data.ContainsKey("units")) Storage.ValidateUnits(db, data);
         if (data.ContainsKey("levels")) { var levels = data.Strings("levels"); J.Require(levels.Count > 0 && levels.All(Storage.Levels.Contains), "Chọn ít nhất một vai trò sử dụng mẫu hợp lệ."); }
         if (data.ContainsKey("cat")) J.Text(data, "cat", 250);
-        if (data.ContainsKey("preview")) J.Require(data["preview"] is JsonArray preview && preview.Count <= 10000 && preview.All(x => x is JsonObject), "Bố cục mẫu phải là danh sách khối nội dung hợp lệ.");
+        if (data.ContainsKey("preview")) Storage.ValidateBlocks(data["preview"]);
     }
     public static void Write(IUnitOfWork db, Account user, string id, JsonObject item, bool active, bool deleted, string action)
     {
+        TagMembership.Prune(item);
         db.Templates.Update(item.String("title"), item.String("cat", "Chưa phân loại"), item.ToJsonString(), active, deleted, id); Record(db, user, id, action);
     }
     public static JsonObject Update(IUnitOfWork db, Account user, JsonObject data)
@@ -172,6 +173,7 @@ public static class Management
             foreach (var r in db.Templates.LockAll()) {
                 var item = Db.Object(r.ContentJson); if (!item.Strings("tags").Contains(old.Name)) continue;
                 TagMembership.Split(item, old.Name);
+                J.Require(item.Strings("tags").Count <= 12, "Tách thẻ sẽ khiến một mẫu vượt quá 12 thẻ. Hãy giảm số thẻ của mẫu trước.");
                 item["tags"] = J.Array(EnsureTags(db, item.Strings("tags")));
                 Write(db, user, r.Id, item, r.IsActive, r.IsDeleted, kind);
             }

@@ -1,6 +1,6 @@
 /* Công dụng file: Khung soạn văn bản: trường ngoài bảng ở trái, sửa bảng ở giữa, xem trước và lưu/xuất Word. */
 /** Soạn một mẫu: điền ô, sửa bản nháp, gọi AI và xuất DOCX; lưu qua callback save. */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Modal } from "./Modal";
 import { Paper } from "./DocumentPaper";
 import { DocumentTableEditor } from "./DocumentTableEditor";
@@ -100,6 +100,14 @@ export function Composer({
     [busy, setBusy] = useState(false),
     [review, setReview] = useState(""),
     [changed, setChanged] = useState(false);
+  const revision = useRef(0);
+  function markChanged() { revision.current++; setChanged(true); }
+  useEffect(() => {
+    if (!changed) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [changed]);
   const [ranges, setRanges] = useState<Range[]>(
     saved?.fieldRanges?.length
       ? (() => {
@@ -127,7 +135,7 @@ export function Composer({
   function updateField(key: string, value: string) {
     const nextValues = { ...values, [key]: value };
     setValues(nextValues);
-    setChanged(true);
+    markChanged();
     let nextText = text;
     const nextRanges = ranges.map((r) => ({ ...r }));
     for (const range of nextRanges
@@ -190,7 +198,7 @@ export function Composer({
     );
     setText(next);
     setDirty(true);
-    setChanged(true);
+    markChanged();
   }
   function changeTable(index: number, rows: string[][]) {
     if (dirty) return;
@@ -199,7 +207,7 @@ export function Composer({
     setBlocks(next);
     setText(nextText);
     setRanges(window.templateFields.recover(source.model, values, nextText));
-    setChanged(true);
+    markChanged();
   }
   const prompt =
     window.templateFields.fill(source.bodyModel, values).text +
@@ -223,7 +231,7 @@ export function Composer({
     setText(filled.text);
     setRanges(filled.ranges);
     setDirty(false);
-    setChanged(true);
+    markChanged();
     setMsg("Đã tạo bản thảo từ mẫu.");
     setPane("draft");
   }
@@ -254,7 +262,7 @@ export function Composer({
         setText(r.text);
         setRanges([]);
         setDirty(true);
-        setChanged(true);
+        markChanged();
         setPane("draft");
       }
       setMsg("Đã nhận kết quả AI.");
@@ -342,7 +350,7 @@ export function Composer({
               value={context}
               onChange={(e) => {
                 setContext(e.target.value);
-                setChanged(true);
+                markChanged();
               }}
             />
           </label>
@@ -435,6 +443,7 @@ export function Composer({
               className="btn"
               disabled={busy}
               onClick={async () => {
+                const savingRevision = revision.current;
                 setBusy(true);
                 try {
                   const ok = await save({
@@ -450,7 +459,9 @@ export function Composer({
                       ? "Đã lưu vào SQL Server."
                       : "Đã lưu tại trình duyệt, chờ đồng bộ.",
                   );
-                  setChanged(false);
+                  if (revision.current === savingRevision) setChanged(false);
+                } catch (e) {
+                  setMsg((e as Error).message);
                 } finally {
                   setBusy(false);
                 }

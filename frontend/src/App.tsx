@@ -52,8 +52,35 @@ export default function App() {
       key: "",
     });
   const saveTail = useRef<Promise<void>>(Promise.resolve());
+  const session = useRef(0);
+  const snapshotRef = useRef(snapshot);
+  const pendingRef = useRef<Record<string, unknown>>({});
   const prefix = user ? `workbench.account.${user.id}.react.` : "";
+  function resetSession() {
+    session.current++;
+    setAccount();
+    setUser(null);
+    setSelected(null);
+    snapshotRef.current = { templates: [], units: [], state: {} };
+    setSnapshot(snapshotRef.current);
+    pendingRef.current = {};
+    setPending({});
+    saveTail.current = Promise.resolve();
+    setConnection({ provider: "openai", model: "", key: "" });
+    setAISettings(false);
+    setPassword(false);
+    setOnline(false);
+    setStatus("");
+    setAgency(""); setDepartment(""); setLevel("");
+    setQ(""); setTag([]); setUnit([]); setFavorites(false);
+  }
   function signedIn(u: User) {
+    resetSession();
+    try {
+      const cached = JSON.parse(localStorage.getItem(`workbench.account.${u.id}.react.pending`) || "{}");
+      if (cached && typeof cached === "object" && !Array.isArray(cached)) pendingRef.current = cached;
+      setPending({ ...pendingRef.current });
+    } catch { }
     setAccount(u.id);
     setUser(u);
   }
@@ -65,10 +92,7 @@ export default function App() {
       })
       .finally(() => setLoading(false));
     const expired = () => {
-      setAccount();
-      setUser(null);
-      setSelected(null);
-      setSnapshot({ templates: [], units: [], state: {} });
+      resetSession();
       setStatus("Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.");
     };
     window.addEventListener("session-expired", expired);
@@ -76,30 +100,46 @@ export default function App() {
   }, []);
   async function refresh() {
     if (!user) return;
+    const generation = session.current;
+    const current = () => session.current === generation;
     try {
+      await saveTail.current.catch(() => {});
+      if (!current()) return;
+      const before = snapshotRef.current.state;
       const r = await workspaceApi.snapshot();
-      let queued: Record<string, unknown> = {};
-      try {
-        queued = JSON.parse(localStorage.getItem(prefix + "pending") || "{}");
-      } catch { }
-      const state = { ...r.state, ...queued };
-      setSnapshot({ ...r, state });
+      if (!current()) return;
+      const queued = { ...pendingRef.current };
+      setPending({ ...queued });
+      const newer = Object.fromEntries(Object.entries(snapshotRef.current.state).filter(([key, value]) => value !== before[key]));
+      const state = { ...r.state, ...queued, ...newer };
+      snapshotRef.current = { ...r, state };
+      setSnapshot(snapshotRef.current);
       setAgency(String(state["stpnd30.practice.unit"] || ""));
       setLevel(String(state["stpnd30.practice.level"] || ""));
       setDepartment(String(state["stpnd30.practice.field"] || ""));
-      localStorage.setItem(
+      try { localStorage.setItem(
         prefix + "snapshot",
         JSON.stringify({ ...r, state }),
-      );
+      ); } catch { }
       for (const [key, value] of Object.entries(queued)) {
-        await workspaceApi.saveState(key, value);
-        delete queued[key];
-        localStorage.setItem(prefix + "pending", JSON.stringify(queued));
+        const operation = saveTail.current.catch(() => {}).then(async () => {
+          if (!current()) return;
+          // A newer edit owns this key and must not be overwritten by replay.
+          if (JSON.stringify(pendingRef.current[key]) !== JSON.stringify(value)) return;
+          await workspaceApi.saveState(key, value);
+          if (!current()) return;
+          if (JSON.stringify(pendingRef.current[key]) === JSON.stringify(value)) delete pendingRef.current[key];
+          try { localStorage.setItem(prefix + "pending", JSON.stringify(pendingRef.current)); } catch { }
+          setPending({ ...pendingRef.current });
+        });
+        saveTail.current = operation;
+        await operation;
       }
-      setPending(queued);
+      if (!current()) return;
       setOnline(true);
       setStatus("Đã kết nối SQL Server.");
     } catch (e) {
+      if (!current()) return;
       setOnline(false);
       setStatus(
         (e as Error).message +
@@ -110,14 +150,14 @@ export default function App() {
           localStorage.getItem(prefix + "snapshot") || "null",
         );
         if (cache) {
-          setSnapshot(cache);
-          setAgency(String(cache.state["stpnd30.practice.unit"] || ""));
-          setLevel(String(cache.state["stpnd30.practice.level"] || ""));
-          setDepartment(String(cache.state["stpnd30.practice.field"] || ""));
+          const state = { ...cache.state, ...pendingRef.current };
+          snapshotRef.current = { ...cache, state };
+          setSnapshot(snapshotRef.current);
+          setAgency(String(state["stpnd30.practice.unit"] || ""));
+          setLevel(String(state["stpnd30.practice.level"] || ""));
+          setDepartment(String(state["stpnd30.practice.field"] || ""));
         }
-        setPending(
-          JSON.parse(localStorage.getItem(prefix + "pending") || "{}"),
-        );
+        setPending({ ...pendingRef.current });
       } catch { }
     }
   }
@@ -132,15 +172,19 @@ export default function App() {
     return () => window.removeEventListener("online", reconnect);
   }, [user?.id]);
   async function save(key: string, value: unknown) {
-    const next = { ...snapshot, state: { ...snapshot.state, [key]: value } };
+    const generation = session.current;
+    const current = () => session.current === generation;
+    const next = { ...snapshotRef.current, state: { ...snapshotRef.current.state, [key]: value } };
+    snapshotRef.current = next;
     setSnapshot(next);
-    let queued: Record<string, unknown> = {};
+    const queued = { ...pendingRef.current, [key]: value };
+    pendingRef.current = queued;
+    setPending(queued);
+    let persisted = false;
     try {
-      queued = JSON.parse(localStorage.getItem(prefix + "pending") || "{}");
-      queued[key] = value;
-      localStorage.setItem(prefix + "snapshot", JSON.stringify(next));
       localStorage.setItem(prefix + "pending", JSON.stringify(queued));
-      setPending(queued);
+      persisted = true;
+      localStorage.setItem(prefix + "snapshot", JSON.stringify(next));
     } catch {
       setStatus(
         "Bộ nhớ trình duyệt không khả dụng. Hãy giữ trang mở cho đến khi lưu thành công.",
@@ -149,19 +193,28 @@ export default function App() {
     try {
       const operation = saveTail.current
         .catch(() => { })
-        .then(() => workspaceApi.saveState(key, value));
-      saveTail.current = operation.then(() => { });
+        .then(() => {
+          if (!current()) throw Error("Phiên tài khoản đã thay đổi. Bản lưu cũ không được gửi sang tài khoản mới.");
+          return workspaceApi.saveState(key, value);
+        });
+      saveTail.current = operation.then(() => { }, () => { });
       await operation;
-      queued = JSON.parse(localStorage.getItem(prefix + "pending") || "{}");
-      if (JSON.stringify(queued[key]) === JSON.stringify(value))
-        delete queued[key];
-      localStorage.setItem(prefix + "pending", JSON.stringify(queued));
-      setPending({ ...queued });
+      if (!current()) return true;
+      if (JSON.stringify(pendingRef.current[key]) === JSON.stringify(value))
+        delete pendingRef.current[key];
+      try { localStorage.setItem(prefix + "pending", JSON.stringify(pendingRef.current)); } catch { }
+      setPending({ ...pendingRef.current });
       setOnline(true);
       setStatus("Đã lưu vào SQL Server.");
       return true;
     } catch (e) {
+      if (!current()) throw e;
       setOnline(false);
+      if (!persisted) {
+        const message = (e as Error).message + " Chưa lưu được dữ liệu. Hãy giữ trang mở và thử lưu lại.";
+        setStatus(message);
+        throw Error(message);
+      }
       setStatus(
         (e as Error).message +
         " Đã giữ bản lưu tại trình duyệt, đang chờ đồng bộ.",
@@ -200,15 +253,13 @@ export default function App() {
     if (
       Object.keys(pending).length &&
       !confirm(
-        "Còn dữ liệu chưa đồng bộ. Dữ liệu vẫn được giữ riêng cho tài khoản này. Đăng xuất?",
+        "Còn dữ liệu chưa đồng bộ. Chỉ những mục đã lưu được tại trình duyệt mới có thể đồng bộ lại. Đăng xuất?",
       )
     )
       return;
     try {
       await authApi.logout();
-      setAccount();
-      setUser(null);
-      setSnapshot({ templates: [], units: [], state: {} });
+      resetSession();
     } catch (e) {
       setStatus((e as Error).message);
     }
@@ -251,7 +302,7 @@ export default function App() {
           setDepartment={setDepartment}
           setQ={setQ}
           setFavorites={setFavorites}
-          save={save}
+          save={(key, value) => save(key, value).catch(() => false)}
           compose={setSelected}
           connect={() => setAISettings(true)}
           message={setStatus}
@@ -285,9 +336,7 @@ export default function App() {
         <Modal title="Đổi mật khẩu" close={() => setPassword(false)}>
           <Password
             done={() => {
-              setPassword(false);
-              setAccount();
-              setUser(null);
+              resetSession();
             }}
           />
         </Modal>

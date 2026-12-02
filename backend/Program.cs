@@ -64,6 +64,12 @@ app.Use(async (context, next) =>
 
 app.MapControllers();
 app.Map("/api/{**path}", () => Results.Json(new { error = "Không tìm thấy API." }, statusCode: 404));
-app.UseDefaultFiles(); app.UseStaticFiles(); app.MapFallbackToFile("index.html");
+// Khi chay Vite rieng, backend khong can wwwroot.
+if (Directory.Exists(app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot")))
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+    app.MapFallbackToFile("index.html");
+}
 await app.RunAsync();
 

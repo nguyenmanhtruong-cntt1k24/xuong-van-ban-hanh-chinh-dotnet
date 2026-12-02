@@ -26,6 +26,27 @@ public static partial class Storage
         foreach (var row in db.State.ListDrafts(user.Profile)) state["workbench.draft." + row.TemplateId] = Db.Object(row.ContentJson);
         return new { state, templates, units = Units(db) };
     }
+    public static void ValidateBlocks(JsonNode? node)
+    {
+        J.Require(node is JsonArray blocks && blocks.Count <= 10000, "Bố cục phải là danh sách tối đa 10.000 khối nội dung.");
+        static bool Text(JsonNode? value) => value is JsonValue v && v.TryGetValue<string>(out _);
+        static bool Lines(JsonNode? value) => Text(value) || value is JsonArray lines && lines.All(Text);
+        foreach (var entry in (JsonArray)node!)
+        {
+            J.Require(entry is JsonObject, "Khối nội dung không hợp lệ.");
+            var block = (JsonObject)entry!;
+            J.Require(Text(block["k"]) && block.String("k").Length is > 0 and <= 40, "Loại khối nội dung không hợp lệ.");
+            foreach (var key in new[] { "t", "l1", "l2", "r1", "r2", "dt", "org", "form" })
+                if (block.ContainsKey(key)) J.Require(Text(block[key]), "Nội dung khối phải là văn bản.");
+            foreach (var key in new[] { "no", "vv", "mk", "nn", "sig" })
+                if (block.ContainsKey(key)) J.Require(Lines(block[key]), "Các dòng nội dung không hợp lệ.");
+            foreach (var key in new[] { "left", "right" })
+                if (block.ContainsKey(key)) J.Require(block[key] is JsonArray lines && lines.All(Text), "Các dòng chữ ký phải là danh sách văn bản.");
+            if (block.ContainsKey("nq")) J.Require(block["nq"] is JsonValue flag && flag.TryGetValue<bool>(out _), "Lựa chọn quốc hiệu không hợp lệ.");
+            if (block.String("k") == "table" || block.ContainsKey("rows"))
+                J.Require(block["rows"] is JsonArray rows && rows.Count <= 10000 && rows.All(r => r is JsonArray cells && cells.Count <= 100 && cells.All(Text)), "Bảng phải gồm các dòng và ô văn bản hợp lệ.");
+        }
+    }
     public static void ValidateRules(string body, JsonNode? node)
     {
         J.Require(node is JsonArray rules && rules.Count <= 1000, "Danh sách trường đánh dấu không hợp lệ (tối đa 1.000 mục).");
@@ -51,6 +72,7 @@ public static partial class Storage
             J.Require(value is JsonObject o && o.All(x => new[] { "values", "text", "context", "dirty", "blocks", "fieldRanges" }.Contains(x.Key)), "Bản nháp không hợp lệ.");
             var d = (JsonObject)value!;
             J.Require(d["values"] is JsonObject fields && fields.All(x => x.Value is JsonValue v && v.TryGetValue<string>(out _)) && d["text"] is JsonValue text && text.TryGetValue<string>(out _) && d["context"] is JsonValue context && context.TryGetValue<string>(out _) && d["dirty"] is JsonValue dirty && dirty.TryGetValue<bool>(out _) && d["blocks"] is JsonArray, "Nội dung bản nháp không hợp lệ.");
+            ValidateBlocks(d["blocks"]);
             if (d.ContainsKey("fieldRanges"))
             {
                 J.Require(d["fieldRanges"] is JsonArray ranges && ranges.Count <= 10000, "Vị trí trường trong bản nháp không hợp lệ.");

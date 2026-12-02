@@ -10,8 +10,10 @@ export type RequestOptions = {
   omitAccount?: boolean;
 };
 let account: number | undefined;
+let accountEpoch = 0;
 
 export function setAccount(id?: number): void {
+  accountEpoch++;
   account = id;
 }
 
@@ -21,6 +23,8 @@ export async function send(
   body?: unknown,
   options: RequestOptions = {},
 ): Promise<Response> {
+  const requestAccount = account;
+  const requestEpoch = accountEpoch;
   const response = await fetch(
     apiUrl(path, import.meta.env.VITE_API_BASE_URL),
     {
@@ -31,8 +35,8 @@ export async function send(
       ...(options.keepalive ? { keepalive: true } : {}),
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-        ...(!options.omitAccount && account
-          ? { "X-Account-ID": String(account) }
+        ...(!options.omitAccount && requestAccount
+          ? { "X-Account-ID": String(requestAccount) }
           : {}),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -42,9 +46,8 @@ export async function send(
     const data = await response.json().catch(() => ({}));
     if (
       !options.omitAccount &&
-      account &&
-      [401, 409].includes(response.status) &&
-      path !== "/api/admin"
+      requestAccount && requestAccount === account && requestEpoch === accountEpoch &&
+      response.status === 401
     ) {
       window.dispatchEvent(new Event("session-expired"));
     }

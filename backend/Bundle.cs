@@ -6,11 +6,11 @@ namespace VanBan;
 
 public static class Bundle
 {
-    static readonly HashSet<string> Keys = ["id", "cat", "title", "summary", "body", "levels", "tools", "preview", "tags", "units", "fieldRules"];
+    static readonly HashSet<string> Keys = ["id", "cat", "title", "summary", "body", "levels", "tools", "preview", "tags", "units", "fieldRules", "tagOrigins"];
     public static void Validate(JsonObject bundle)
     {
         J.Require(bundle.All(x => new[] { "format", "templates", "tags", "units" }.Contains(x.Key)) && bundle.Integer("format") == 1 && bundle["templates"] is JsonArray && bundle["tags"] is JsonArray, "Snapshot phải là gói nội dung phiên bản 1, không chứa tài khoản/bản nháp.");
-        var tags = bundle.Strings("tags"); J.Require(tags.All(t => t.Trim().Length is >= 1 and <= 40 && !t.Contains(',')), "Tên thẻ không hợp lệ.");
+        var tags = bundle.Strings("tags"); J.Require(tags.All(t => t.Length is >= 1 and <= 40 && t == t.Trim() && t.Split(',').All(part => part.Trim().Length > 0)), "Tên thẻ không hợp lệ.");
         var units = bundle.ContainsKey("units") ? bundle.Strings("units") : []; ValidateNames(units);
         var ids = new HashSet<string>();
         foreach (var row in (JsonArray)bundle["templates"]!)
@@ -21,7 +21,17 @@ public static class Bundle
             J.Text(item, "title", 500); J.Text(item, "cat", 250); J.Text(item, "summary", 5000); J.Text(item, "body", 100000);
             record.Integer("order"); record.Boolean("active"); record.Boolean("deleted");
             var levels = item.Strings("levels"); J.Require(levels.Count > 0 && levels.All(Storage.Levels.Contains) && item["preview"] is JsonArray, "Bố cục hoặc vai trò sử dụng mẫu không hợp lệ.");
+            Storage.ValidateBlocks(item["preview"]);
             var assignedTags = item.ContainsKey("tags") ? item.Strings("tags") : []; J.Require(assignedTags.Count <= 12 && assignedTags.All(tags.Contains), "Mẫu tham chiếu thẻ không có trong snapshot hoặc vượt 12 thẻ.");
+            if (item.ContainsKey("tagOrigins"))
+            {
+                J.Require(item["tagOrigins"] is JsonObject, "Nguồn gốc thẻ không hợp lệ.");
+                foreach (var (combined, origins) in (JsonObject)item["tagOrigins"]!)
+                {
+                    var parts = Management.SplitTags([combined]);
+                    J.Require(assignedTags.Contains(combined) && origins is JsonArray a && a.Count is > 0 and <= 40 && a.All(n => n is JsonValue v && v.TryGetValue<string>(out var s) && s.Length is >= 1 and <= 40 && !s.Contains(',') && parts.Contains(s, StringComparer.OrdinalIgnoreCase)), "Nguồn gốc thẻ không hợp lệ.");
+                }
+            }
             var assignedUnits = item.ContainsKey("units") ? item.Strings("units") : []; ValidateNames(assignedUnits);
             J.Require(!bundle.ContainsKey("units") || assignedUnits.All(units.Contains), "Đơn vị của mẫu không có trong danh mục snapshot.");
             if (item.ContainsKey("fieldRules")) Storage.ValidateRules(item.String("body"), item["fieldRules"]);
@@ -34,6 +44,7 @@ public static class Bundle
         foreach (var row in db.Templates.ListForExport())
         {
             var source = Db.Object(row.ContentJson); var item = new JsonObject(); foreach (var (key, value) in source) if (Keys.Contains(key)) item[key] = value?.DeepClone();
+            TagMembership.Prune(item);
             templates.Add(new JsonObject { ["item"] = item, ["order"] = row.SortOrder, ["active"] = row.IsActive, ["deleted"] = row.IsDeleted });
         }
         var bundle = new JsonObject { ["format"] = 1, ["templates"] = templates, ["tags"] = J.Array(db.Catalog.ListTagNames()), ["units"] = J.Array(Storage.Units(db)) }; Validate(bundle); return bundle;

@@ -161,6 +161,8 @@ export function Admin({
       norm([u.name, u.username, roles[u.role]].join(" ")).includes(norm(q)) &&
       (!filter || u.role === filter),
   );
+  const resultCount = section === "users" ? users.length : templates.length;
+  useEffect(() => { setPage(current => Math.min(current, Math.max(1, Math.ceil(resultCount / 15)))); }, [section, resultCount]);
   const pagination = (count: number) => (
     <div className="actions justify-end mt-4">
       <span className="muted">
