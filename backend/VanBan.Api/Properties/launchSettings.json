@@ -4,15 +4,7 @@
     "https": {
       "commandName": "Project",
       "launchBrowser": false,
-      "applicationUrl": "https://localhost:7223",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      }
-    },
-    "http": {
-      "commandName": "Project",
-      "launchBrowser": false,
-      "applicationUrl": "http://127.0.0.1:5080",
+      "applicationUrl": "https://localhost:7225",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }

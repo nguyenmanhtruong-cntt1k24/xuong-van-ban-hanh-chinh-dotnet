@@ -29,7 +29,7 @@ Mã nguồn có ghi chú công dụng ở đầu file. Các file JSON thuần, f
 
 | File/thư mục | Nội dung |
 | --- | --- |
-| `api.config.ts` | Địa chỉ backend mặc định `http://127.0.0.1:5080`, base path `/api`, ví dụ luồng và hàm chuẩn hóa URL dùng chung. |
+| `api.config.ts` | Địa chỉ backend mặc định `https://localhost:7225`, base path `/api`, ví dụ luồng và hàm chuẩn hóa URL dùng chung. |
 | `vite.config.ts` | Dev/preview proxy dùng cấu hình trên; đọc ghi đè `API_PROXY_TARGET` ở máy chủ Vite. |
 | `src/main.tsx` | Chỉ nạp stylesheet, khởi tạo bộ xử lý ô mẫu và mount App. |
 | `src/App.tsx` | Phiên tài khoản, cache, hàng đợi đồng bộ và chọn màn hình. |
@@ -42,7 +42,7 @@ Mã nguồn có ghi chú công dụng ở đầu file. Các file JSON thuần, f
 
 Ví dụ: `pages/LoginPage.tsx` → `api/authApi.ts` → `api/HttpClient.ts` → URL từ `api.config.ts` → proxy trong `vite.config.ts` → ASP.NET Core. Không còn file barrel API tương thích không được sử dụng; file đó được tổ chức lại thành `App.tsx` có trách nhiệm thực tế. Các component không import từ entrypoint `main.tsx`.
 
-Muốn đổi backend tại một chỗ: sửa `DEFAULT_BACKEND_URL` trong `api.config.ts`, hoặc đặt `API_PROXY_TARGET` trong `.env.local` để ghi đè theo máy. Muốn backend `https://localhost:7223`, backend phải thật sự lắng nghe cổng đó và chứng chỉ phải được Node tin cậy. `VITE_API_BASE_URL` chỉ là đường dẫn cùng nguồn của browser, mặc định `/api`; không đưa URL khác nguồn hay bí mật vào biến `VITE_*`.
+Muốn đổi backend tại một chỗ: sửa `DEFAULT_BACKEND_URL` trong `api.config.ts`, hoặc đặt `API_PROXY_TARGET` trong `.env.local` để ghi đè theo máy. Muốn backend `https://localhost:7225`, backend phải thật sự lắng nghe cổng đó và chứng chỉ phải được Node tin cậy. `VITE_API_BASE_URL` chỉ là đường dẫn cùng nguồn của browser, mặc định `/api`; không đưa URL khác nguồn hay bí mật vào biến `VITE_*`.
 
 Component chỉ gọi phương thức theo chức năng; đường dẫn và payload giao thức tập trung trong các module `api/`. Không thay đổi contract của backend.
 
@@ -57,12 +57,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Truy cập http://127.0.0.1:5173. API mặc định chuyển tiếp đến http://127.0.0.1:5080. Để kiểm thử với backend riêng:
-
-```powershell
-$env:API_PROXY_TARGET = 'http://127.0.0.1:5081'
-npm.cmd run dev -- --port 5174
-```
+Truy cập http://127.0.0.1:5173. Dùng Node.js 24 và chạy backend với profile `https` trước. Vite mặc định chuyển tiếp tới `https://localhost:7225` và dùng kho chứng chỉ hệ điều hành. Nếu backend dùng địa chỉ khác, sửa `DEFAULT_BACKEND_URL` trong `api.config.ts` rồi chạy lại Vite.
 
 ```powershell
 npm.cmd run typecheck
@@ -104,3 +99,20 @@ Màu xanh Hải Phòng, trắng và vàng; font Barlow Condensed, Be Vietnam Pro
 Tham khảo cách phân chia trách nhiệm từ [bulletproof-react](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md); không sao chép mã của dự án ngoài. Không thay backend, cấu hình API, dependency hoặc database.
 
 Bằng chứng kiểm tra giao diện và kịch bản API giả lập: `outputs/ui-react-20261201` ở thư mục gốc workspace. Lưu ý: kiểm thử UI giả lập không chứng minh tích hợp database/AI/xuất Word thật.
+
+## Kết nối API từ máy local
+
+Chạy lệnh trong thư mục `frontend`. Browser gửi `/api/*` cùng nguồn tới Vite; dev và preview chuyển tiếp sang `https://localhost:7225/api/*`. Proxy đặt Host theo API, chỉ chuyển Origin hợp lệ của trang loopback sang Origin của API; giữ kiểm tra chứng chỉ TLS. Cookie được bỏ Domain và Secure tại proxy local để dùng được trên HTTP loopback; HttpOnly và SameSite Strict/Lax được giữ; SameSite=None chuyển thành Lax trên HTTP local để browser chấp nhận. Cookie có tiền tố __Secure-/__Host- cần local HTTPS tương ứng. Không mở Vite ra mạng công cộng.
+
+`.env.local` hoặc biến môi trường `API_PROXY_TARGET` có thể ghi đè mặc định. Nếu đang có cấu hình cũ trỏ 5080, đổi thành `API_PROXY_TARGET=https://localhost:7225` rồi khởi động lại Vite. `VITE_API_BASE_URL` giữ `/api`. `npm.cmd run preview` cũng có proxy; khi đưa `dist` lên hosting riêng phải cấu hình reverse proxy `/api` tương ứng, vì file build tĩnh không chứa proxy Vite.
+
+Đăng ký hiện dùng `POST /api/auth` với JSON `{ action: "register", username, password, name }`. Các endpoint còn lại giữ contract của backend trong repo. Cần API được triển khai đúng contract này; đổi địa chỉ không tự làm API khác tương thích. Lỗi chứng chỉ phải sửa ở máy chủ API, không tắt kiểm tra TLS.
+
+Tham khảo cấu hình proxy trong [mã nguồn Vite](https://github.com/vitejs/vite/blob/main/docs/config/server-options.md); chỉ đối chiếu ý tưởng, không sao chép mã ngoài.
+
+
+Kiểm tra ngày 05/12/2026: kết nối thật đang bị chặn bởi chứng chỉ không khớp hostname; chẩn đoán chỉ đọc bỏ kiểm tra TLS cho thấy IIS trả 302 dò cookie rồi 404 cho /api/auth. Các đường dẫn tài liệu Swagger/OpenAPI và /api/health cũng 404. Chưa xác minh được contract hoặc đăng ký thật; không dùng cấu hình bỏ kiểm tra TLS để chạy ứng dụng.
+
+
+## Triển khai production cùng BE
+Xem [DEPLOYMENT.md](../DEPLOYMENT.md). File `.env.production` đặt `/api` cùng domain website. Chạy `publish.ps1` ở gốc repo để đóng gói FE vào `wwwroot` của BE; `API_PROXY_TARGET` chỉ dùng cho dev/preview.

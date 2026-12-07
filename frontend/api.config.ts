@@ -1,6 +1,6 @@
 /* Công dụng file: Cấu hình địa chỉ backend, base path /api và hàm ghép URL; Vite dùng địa chỉ backend để proxy. */
 /** Địa chỉ ASP.NET Core mặc định. Chỉ Vite dùng để chuyển tiếp, không gọi khác nguồn từ browser. */
-export const DEFAULT_BACKEND_URL = "https://localhost:7223";
+export const DEFAULT_BACKEND_URL = "https://localhost:7225";
 export const API_BASE_PATH = "/api";
 
 /** Chuẩn hóa base path; có thể ghi đè bằng VITE_API_BASE_URL=/gateway/api. */
@@ -15,7 +15,7 @@ export function apiBasePath(value?: string): string {
   return base;
 }
 
-/** Ví dụ browser /api/auth → Vite proxy → https://localhost:7223/api/auth.
+/** Ví dụ browser /api/auth → Vite proxy → https://localhost:7225/api/auth.
  * Đổi backend bằng API_PROXY_TARGET trong .env.local.
  * Không đặt secret trong cấu hình chung hoặc biến VITE_* được bundle vào browser.
  */
