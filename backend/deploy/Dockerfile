@@ -9,7 +9,7 @@ RUN npm run build
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend
 WORKDIR /src
 COPY backend/ ./backend/
-RUN dotnet publish backend/VanBan.Api.csproj -c Release -o /publish
+RUN dotnet publish backend/VanBan.Api/VanBan.Api.csproj -c Release -o /publish
 COPY --from=frontend /src/frontend/dist/ /publish/wwwroot/
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

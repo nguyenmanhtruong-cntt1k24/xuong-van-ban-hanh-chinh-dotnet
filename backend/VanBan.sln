@@ -1,10 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-# File purpose: Open, build and debug VanBan.Api in Visual Studio.
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VanBan.Api", "VanBan.Api.csproj", "{1AA879E8-1285-4B7A-9B51-0BCBC633AF21}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VanBan.Api", "VanBan.Api\VanBan.Api.csproj", "{1AA879E8-1285-4B7A-9B51-0BCBC633AF21}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VanBan.Core", "VanBan.Core\VanBan.Core.csproj", "{3E93217E-157A-41DD-96DE-949BFE91EB15}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VanBan.Infrastructure", "VanBan.Infrastructure\VanBan.Infrastructure.csproj", "{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -28,6 +31,30 @@ Global
 		{1AA879E8-1285-4B7A-9B51-0BCBC633AF21}.Release|x64.Build.0 = Release|Any CPU
 		{1AA879E8-1285-4B7A-9B51-0BCBC633AF21}.Release|x86.ActiveCfg = Release|Any CPU
 		{1AA879E8-1285-4B7A-9B51-0BCBC633AF21}.Release|x86.Build.0 = Release|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Debug|x64.Build.0 = Debug|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Debug|x86.Build.0 = Debug|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Release|x64.ActiveCfg = Release|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Release|x64.Build.0 = Release|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Release|x86.ActiveCfg = Release|Any CPU
+		{3E93217E-157A-41DD-96DE-949BFE91EB15}.Release|x86.Build.0 = Release|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Debug|x64.Build.0 = Debug|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Debug|x86.Build.0 = Debug|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Release|x64.ActiveCfg = Release|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Release|x64.Build.0 = Release|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Release|x86.ActiveCfg = Release|Any CPU
+		{49F83DA6-34D1-492B-885D-2FCB3B18CAB9}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
