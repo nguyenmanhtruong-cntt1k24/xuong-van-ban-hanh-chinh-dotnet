@@ -5,7 +5,7 @@ namespace VanBan.Services;
 
 public interface IAuthenticationService
 {
-    CurrentAccountResponse Current(RequestContext context);
+    (CurrentAccountResponse? Account, string? Error) Current(RequestContext context);
     void RequireCurrent(RequestContext context);
     AuthenticationResult Execute(RequestContext context, AuthenticationRequest data);
 }

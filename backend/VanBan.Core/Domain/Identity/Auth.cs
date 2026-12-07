@@ -40,11 +40,14 @@ public static partial class Auth
     }
     public static Account From(UserAccount account) => new(account.Id, account.Username, account.FullName, account.Role, account.IsActive, account.ProfileHash);
     public static string? Token(RequestContext context) => context.SessionToken is { } token && TokenPattern().IsMatch(token) ? Hash(token) : null;
+    internal const string SignInRequiredMessage = "Vui lòng đăng nhập để sử dụng.";
+    internal const string SessionExpiredMessage = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+
     public static Account Current(IUnitOfWork db, RequestContext context, bool accountHeader = true, bool editor = false)
     {
-        var hash = Token(context) ?? throw new BusinessException(BusinessError.Unauthenticated, "Vui lòng đăng nhập để sử dụng.");
+        var hash = Token(context) ?? throw new BusinessException(BusinessError.Unauthenticated, SignInRequiredMessage);
         var row = db.Accounts.FindSessionAccount(hash);
-        if (row is null) throw new BusinessException(BusinessError.Unauthenticated, "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        if (row is null) throw new BusinessException(BusinessError.Unauthenticated, SessionExpiredMessage);
         var user = From(row);
         if (accountHeader && context.AccountId != user.Id.ToString()) throw new BusinessException(BusinessError.Unauthenticated, "Tài khoản trên trình duyệt đã thay đổi. Vui lòng tải lại trang.");
         if (editor) Check(db, user);

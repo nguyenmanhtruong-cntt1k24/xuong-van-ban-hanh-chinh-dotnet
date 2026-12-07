@@ -7,12 +7,18 @@ namespace VanBan.Services;
 
 public sealed class AuthenticationService(IUnitOfWorkFactory units, ILoginThrottleRepository throttle) : IAuthenticationService
 {
-    public CurrentAccountResponse Current(RequestContext context)
+    public (CurrentAccountResponse? Account, string? Error) Current(RequestContext context)
     {
+        if (Auth.Token(context) is not { } hash)
+            return (null, Auth.SignInRequiredMessage);
+
         using var db = units.Create();
-        var user = Auth.Current(db, context, false);
+        var account = db.Accounts.FindSessionAccount(hash);
         db.Commit();
-        return new(user.Public());
+        if (account is null)
+            return (null, Auth.SessionExpiredMessage);
+
+        return (new CurrentAccountResponse(Auth.From(account).Public()), null);
     }
 
     public void RequireCurrent(RequestContext context)
