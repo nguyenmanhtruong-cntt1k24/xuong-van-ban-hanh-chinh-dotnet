@@ -7,6 +7,6 @@ export type WordRequest = { text: string; blocks: Block[] | null };
 
 export const documentExportApi = {
   async word(document: WordRequest): Promise<Blob> {
-    return (await send("POST", "/api/export", document)).blob();
+    return (await send<Blob>("POST", "/api/export", document, { responseType: "blob" })).data;
   },
 };

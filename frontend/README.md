@@ -1,5 +1,17 @@
 # Frontend React
 
+## Cấu hình hiện tại (08/12/2026)
+
+Frontend đã chuyển sang Axios gọi trực tiếp `https://localhost:7225/api`, không dùng proxy Vite. Các mô tả proxy bên dưới là ghi chép cấu hình cũ, được thay thế bởi phần này.
+
+- Chạy `npm.cmd run dev`, mở `http://localhost:5173`. Chạy backend với profile `https` trong Development.
+- Đổi địa chỉ bằng `VITE_API_BASE_URL=https://localhost:7225/api` trong `.env.local`, rồi khởi động lại Vite. `API_PROXY_TARGET` không còn được sử dụng.
+- Axios dùng `withCredentials`, timeout 90 giây, giữ header tài khoản và xử lý phiên hết hạn; xuất Word nhận Blob. Fetch adapter của Axios giữ khả năng keepalive.
+- BE Development cho phép CORS với cookie cho đúng localhost/127.0.0.1 cổng 5173/4173. Cookie HTTPS Development dùng SameSite=None; production giữ Strict. Browser cần tin cậy chứng chỉ BE và cho phép cookie local giữa FE HTTP và BE HTTPS.
+- Khi đóng gói FE cùng BE, đặt `VITE_API_BASE_URL=/api` trước khi build. Hosting FE riêng cần cấu hình CORS cho nguồn triển khai tương ứng.
+
+Tham khảo [mã nguồn và tài liệu Axios](https://github.com/axios/axios) về instance, credentials, Blob và fetch adapter; không sao chép mã ngoài.
+
 ## Công dụng file
 
 Mã nguồn có ghi chú công dụng ở đầu file. Các file JSON thuần, file sinh tự động và ảnh không chèn comment; tra công dụng tại đây:

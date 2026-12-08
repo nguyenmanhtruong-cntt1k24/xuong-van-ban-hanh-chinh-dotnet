@@ -1,4 +1,4 @@
-﻿/* Công dụng file: Điểm khởi động ASP.NET Core: đăng ký dịch vụ, cấu hình HTTP, bảo mật và ánh xạ Controller. */
+/* Công dụng file: Điểm khởi động ASP.NET Core: đăng ký dịch vụ, cấu hình HTTP, bảo mật và ánh xạ Controller. */
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Net;
@@ -9,6 +9,10 @@ using VanBan.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 var tunnel = TunnelOptions.Read(builder.Configuration);
+string[] localFrontendOrigins = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173"];
+builder.Services.AddCors(options => options.AddPolicy("LocalFrontend", policy =>
+    policy.WithOrigins(localFrontendOrigins).WithMethods("GET", "POST", "PUT", "DELETE")
+        .WithHeaders("Content-Type", "X-Account-ID").AllowCredentials()));
 builder.Services.AddControllers();
 builder.Services.AddSingleton<IUnitOfWorkFactory, SqlUnitOfWorkFactory>();
 builder.Services.AddSingleton<ILoginThrottleRepository, SqlLoginThrottleRepository>();
@@ -35,6 +39,8 @@ if (!tunnel.Enabled && trustedProxies.Length > 0) builder.Services.Configure<For
 var app = builder.Build();
 if (await Maintenance.Run(args, app.Configuration)) return;
 if (!tunnel.Enabled && trustedProxies.Length > 0) app.UseForwardedHeaders();
+app.UseRouting();
+if (app.Environment.IsDevelopment() && !tunnel.Enabled) app.UseCors("LocalFrontend");
 
 app.Use(async (context, next) =>
 {
@@ -50,7 +56,7 @@ app.Use(async (context, next) =>
             if (origin.Length > 0)
             {
                 var own = context.Request.Scheme + "://" + context.Request.Host;
-                var dev = app.Environment.IsDevelopment() && new[] { "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173" }.Contains(origin);
+                var dev = app.Environment.IsDevelopment() && !tunnel.Enabled && localFrontendOrigins.Contains(origin);
                 if (!string.Equals(origin, own, StringComparison.OrdinalIgnoreCase) && !dev && !TunnelOptions.IsValidated(context)) throw new BusinessException(BusinessError.Forbidden, "Không được phép gửi yêu cầu từ nguồn này.");
             }
             if (!context.Request.HasJsonContentType()) throw new BusinessException(BusinessError.Validation, "Yêu cầu dữ liệu JSON.");

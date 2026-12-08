@@ -40,7 +40,7 @@ dotnet run --project VanBan.Api/VanBan.Api.csproj
 
 `TrustServerCertificate=true` chỉ dành cho SQL Server tự ký tại máy. Máy chủ thật cần chứng thư hợp lệ, `TrustServerCertificate=false`, tài khoản ứng dụng tối thiểu quyền và bí mật truyền bằng biến môi trường hoặc kho bí mật. Không đặt chuỗi kết nối vào frontend hoặc Git. `DATABASE_URL` của Neon không được backend này dùng.
 
-Chạy React Vite cổng 5173 với proxy `/api` về https://localhost:7225. API dùng cookie HttpOnly `xuong_phien`, SameSite Strict. Mỗi API dữ liệu cần `X-Account-ID` khớp tài khoản trong cookie. Không cần header này cho đọc phiên hiện tại và đăng nhập/đăng ký/đăng xuất.
+Chạy React Vite tại http://localhost:5173; Axios gọi trực tiếp https://localhost:7225/api với credentials. Development cho phép CORS cho localhost/127.0.0.1 cổng 5173/4173. API dùng cookie HttpOnly `xuong_phien`, SameSite=None khi HTTPS Development; production giữ Strict. Mỗi API dữ liệu cần `X-Account-ID` khớp tài khoản trong cookie. Không cần header này cho đọc phiên hiện tại và đăng nhập/đăng ký/đăng xuất.
 
 ## Cài dữ liệu và tài khoản bằng CLI
 

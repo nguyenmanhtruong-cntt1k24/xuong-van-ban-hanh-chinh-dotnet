@@ -8,7 +8,11 @@ internal static class HttpRequestContext
         context.Request.Headers["X-Account-ID"].ToString(), TunnelOptions.ClientAddress(context));
 
     public static void SetCookie(HttpContext context, string token) => context.Response.Cookies.Append(Auth.Cookie, token,
-        new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Strict,
+        new CookieOptions { HttpOnly = true,
+            // Vite HTTP gọi BE HTTPS khác site trong môi trường Development.
+            SameSite = context.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment()
+                && context.Request.IsHttps && !TunnelOptions.IsValidated(context)
+                ? SameSiteMode.None : SameSiteMode.Strict,
             Secure = context.Request.IsHttps || TunnelOptions.IsValidated(context), Path = "/",
             MaxAge = token.Length > 0 ? null : TimeSpan.Zero });
 }
